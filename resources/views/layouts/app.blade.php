@@ -35,6 +35,11 @@
                         <a href="{{ route('lamps.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('lamps.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
                             Daftar & Detail Lampu
                         </a>
+                        @if (auth()->user()->isTeknisi())
+                            <a href="{{ route('fault-tickets.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('fault-tickets.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                                Tiket Gangguan
+                            </a>
+                        @endif
                     </nav>
                 </div>
 
