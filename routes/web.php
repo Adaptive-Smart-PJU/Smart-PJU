@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LampController;
 use App\Http\Controllers\OperationParameterController;
 use App\Http\Controllers\TelemetryController;
+use App\Http\Controllers\TicketFollowUpController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -39,6 +40,12 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/telemetry/simulate', [TelemetryController::class, 'store'])->name('telemetry.simulate');
     Route::patch('/lamps/{lamp}/power-status', [TelemetryController::class, 'updatePowerStatus'])->name('lamps.power-status');
     Route::patch('/lamps/{lamp}/intensity', [TelemetryController::class, 'updateIntensity'])->name('lamps.intensity');
+
+    Route::middleware('role:teknisi')->group(function (): void {
+        Route::get('/fault-tickets', [TicketFollowUpController::class, 'index'])->name('fault-tickets.index');
+        Route::get('/fault-tickets/{faultTicket}', [TicketFollowUpController::class, 'show'])->name('fault-tickets.show');
+        Route::post('/fault-tickets/{faultTicket}/follow-ups', [TicketFollowUpController::class, 'store'])->name('fault-tickets.follow-ups.store');
+    });
 
     Route::middleware('role:pengelola')->group(function (): void {
         Route::post('/lamps', [LampController::class, 'store'])->name('lamps.store');
