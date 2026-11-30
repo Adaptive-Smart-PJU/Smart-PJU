@@ -188,5 +188,7 @@ class DatabaseSeeder extends Seeder
                 'recorded_at' => now(),
             ]);
         }
+
+        $this->call(FaultTicketSeeder::class);
     }
 }
