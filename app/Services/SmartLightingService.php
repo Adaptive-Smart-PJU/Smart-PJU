@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\SensorHistoryEventSource;
 use App\Models\Lamp;
 use App\Models\OperationParameter;
 use App\Models\SensorReading;
 
 class SmartLightingService
 {
+    public function __construct(
+        public readonly OperationalHistoryService $historyService,
+    ) {}
+
     /**
      * Evaluate hysteresis light threshold to determine ON/OFF status (KAN-44 / KF-04).
      */
@@ -54,7 +59,7 @@ class SmartLightingService
     }
 
     /**
-     * Ingest sensor reading payload from Gateway and update lamp operational state (KAN-38, KAN-44, KAN-45).
+     * Ingest sensor reading payload from Gateway and update lamp operational state (KAN-38, KAN-44, KAN-45, KAN-50).
      *
      * @param  array<string, mixed>  $payload
      */
@@ -84,18 +89,7 @@ class SmartLightingService
             ? (float) $payload['power_watt']
             : round($voltageVolt * $currentAmpere, 2);
 
-        $reading = SensorReading::create([
-            'lamp_id' => $lamp->id,
-            'gateway_id' => (string) ($payload['gateway_id'] ?? 'GW-TELU-01'),
-            'lux_value' => $luxValue,
-            'activity_detected' => $activityDetected,
-            'voltage_volt' => $voltageVolt,
-            'current_ampere' => $currentAmpere,
-            'power_watt' => $powerWatt,
-            'power_status' => $powerStatus,
-            'intensity_percent' => $intensityPercent,
-            'recorded_at' => now(),
-        ]);
+        $recordedAt = now();
 
         $lamp->update([
             'lux_value' => $luxValue,
@@ -106,10 +100,88 @@ class SmartLightingService
             'power_status' => $powerStatus,
             'intensity_percent' => $intensityPercent,
             'connectivity_status' => 'ONLINE',
+            'last_seen_at' => $recordedAt,
+        ]);
+
+        return SensorReading::create([
+            'lamp_id' => $lamp->id,
+            'gateway_id' => (string) ($payload['gateway_id'] ?? 'GW-TELU-01'),
+            'lux_value' => $luxValue,
+            'activity_detected' => $activityDetected,
+            'voltage_volt' => $voltageVolt,
+            'current_ampere' => $currentAmpere,
+            'power_watt' => $powerWatt,
+            'power_status' => $powerStatus,
+            'intensity_percent' => $intensityPercent,
+            'recorded_at' => $recordedAt,
+        ]);
+    }
+
+    /**
+     * Update lamp power status by ambient light threshold and log chronological sensor history (KAN-44, KAN-50).
+     */
+    public function updateLampPowerStatus(Lamp $lamp, float $luxValue, ?string $powerStatus = null): Lamp
+    {
+        $lamp->loadMissing('operationParameter');
+
+        $evaluatedStatus = $powerStatus ?? $this->evaluatePowerStatusByLux($lamp, $luxValue);
+        $intensityPercent = $evaluatedStatus === 'ON'
+            ? $this->evaluateAdaptiveIntensity($lamp, (bool) $lamp->activity_detected, 'ON')
+            : 0;
+
+        $currentAmpere = $evaluatedStatus === 'ON'
+            ? round(0.45 * ($intensityPercent / 100), 3)
+            : 0.0;
+
+        $lamp->update([
+            'lux_value' => $luxValue,
+            'power_status' => $evaluatedStatus,
+            'intensity_percent' => $intensityPercent,
+            'current_ampere' => $currentAmpere,
+            'power_watt' => round((float) $lamp->voltage_volt * $currentAmpere, 2),
+            'connectivity_status' => 'ONLINE',
             'last_seen_at' => now(),
         ]);
 
-        return $reading;
+        $this->historyService->recordLampTelemetryEvent(
+            $lamp,
+            SensorHistoryEventSource::PowerStatusUpdate,
+        );
+
+        return $lamp->refresh();
+    }
+
+    /**
+     * Update adaptive PWM dimming percentage by activity detection and log sensor history (KAN-45, KAN-50).
+     */
+    public function updateLampAdaptiveIntensity(
+        Lamp $lamp,
+        bool $activityDetected,
+        ?int $intensityPercent = null,
+    ): Lamp {
+        $lamp->loadMissing('operationParameter');
+
+        $resolvedIntensity = $intensityPercent ?? $this->evaluateAdaptiveIntensity($lamp, $activityDetected);
+
+        $currentAmpere = $lamp->power_status === 'ON'
+            ? round(0.45 * ($resolvedIntensity / 100), 3)
+            : 0.0;
+
+        $lamp->update([
+            'activity_detected' => $activityDetected,
+            'intensity_percent' => $resolvedIntensity,
+            'current_ampere' => $currentAmpere,
+            'power_watt' => round((float) $lamp->voltage_volt * $currentAmpere, 2),
+            'connectivity_status' => 'ONLINE',
+            'last_seen_at' => now(),
+        ]);
+
+        $this->historyService->recordLampTelemetryEvent(
+            $lamp,
+            SensorHistoryEventSource::AdaptiveIntensityUpdate,
+        );
+
+        return $lamp->refresh();
     }
 
     /**
