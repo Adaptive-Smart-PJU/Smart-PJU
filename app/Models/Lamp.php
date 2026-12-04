@@ -120,6 +120,22 @@ class Lamp extends Model
         return $this->hasOne(FaultTicket::class)->latestOfMany('detected_at');
     }
 
+    /**
+     * @return HasMany<SensorReadingHistory, $this>
+     */
+    public function sensorReadingHistories(): HasMany
+    {
+        return $this->hasMany(SensorReadingHistory::class);
+    }
+
+    /**
+     * @return HasMany<ConfigurationHistory, $this>
+     */
+    public function configurationHistories(): HasMany
+    {
+        return $this->hasMany(ConfigurationHistory::class);
+    }
+
     #[Scope]
     protected function active(Builder $query): Builder
     {
