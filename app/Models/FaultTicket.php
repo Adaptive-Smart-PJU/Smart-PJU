@@ -94,6 +94,39 @@ class FaultTicket extends Model
         return $this->hasOne(TicketFollowUp::class)->latestOfMany('inspected_at');
     }
 
+    /**
+     * @return HasMany<FaultNotificationLog, $this>
+     */
+    public function notificationLogs(): HasMany
+    {
+        return $this->hasMany(FaultNotificationLog::class)->latest()->latest('id');
+    }
+
+    /**
+     * @return HasOne<FaultNotificationLog, $this>
+     */
+    public function latestNotificationLog(): HasOne
+    {
+        return $this->hasOne(FaultNotificationLog::class)->latestOfMany();
+    }
+
+    /**
+     * Generate the next sequential ticket code for the current month, e.g. TKT-202612-0001 (KAN-48).
+     */
+    public static function generateTicketCode(): string
+    {
+        $prefix = 'TKT-'.now()->format('Ym').'-';
+
+        $latestCode = static::query()
+            ->where('ticket_code', 'like', $prefix.'%')
+            ->orderByDesc('ticket_code')
+            ->value('ticket_code');
+
+        $nextNumber = $latestCode !== null ? ((int) substr($latestCode, strlen($prefix))) + 1 : 1;
+
+        return $prefix.str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
+    }
+
     #[Scope]
     protected function open(Builder $query): Builder
     {
