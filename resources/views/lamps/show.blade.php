@@ -108,6 +108,118 @@
             </table>
         </div>
     </div>
+
+    @if (auth()->user()->isPengelola())
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+            <div class="mb-4">
+                <span class="inline-block rounded-md bg-rose-500/15 px-2 py-0.5 text-[11px] font-mono font-semibold text-rose-300 mb-1">
+                    KAN-48 • Notifikasi Gangguan
+                </span>
+                <h2 class="text-base font-bold text-white">Laporkan Gangguan &amp; Kirim Notifikasi</h2>
+                <p class="text-xs text-slate-400">Gangguan dicatat sebagai tiket dan langsung dikirim ke grup teknisi berisi kode lampu, lokasi, waktu, dan jenis gangguan</p>
+            </div>
+
+            <form method="POST" action="{{ route('lamps.fault-tickets.store', $lamp) }}" class="flex flex-col gap-3">
+                @csrf
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div>
+                        <label for="fault_type" class="block text-xs font-semibold text-slate-300 mb-1">Jenis Gangguan <span class="text-rose-400">*</span></label>
+                        <select id="fault_type" name="fault_type" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                            @foreach (\App\Enums\FaultType::cases() as $faultType)
+                                <option value="{{ $faultType->value }}" @selected(old('fault_type') === $faultType->value)>{{ $faultType->label() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="severity" class="block text-xs font-semibold text-slate-300 mb-1">Prioritas <span class="text-rose-400">*</span></label>
+                        <select id="severity" name="severity" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none">
+                            @foreach (['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] as $severity)
+                                <option value="{{ $severity }}" @selected(old('severity', 'MEDIUM') === $severity)>{{ $severity }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="detected_at" class="block text-xs font-semibold text-slate-300 mb-1">Waktu Kejadian</label>
+                        <input
+                            id="detected_at"
+                            type="datetime-local"
+                            name="detected_at"
+                            value="{{ old('detected_at', now()->format('Y-m-d\TH:i')) }}"
+                            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="title" class="block text-xs font-semibold text-slate-300 mb-1">Indikasi Gangguan <span class="text-rose-400">*</span></label>
+                    <input
+                        id="title"
+                        type="text"
+                        name="title"
+                        value="{{ old('title') }}"
+                        required
+                        maxlength="255"
+                        placeholder="Contoh: Arus 0.00A terdeteksi saat lampu diperintahkan ON"
+                        class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                    >
+                </div>
+
+                <div>
+                    <label for="description" class="block text-xs font-semibold text-slate-300 mb-1">Keterangan Tambahan</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="2"
+                        placeholder="Contoh: Laporan warga, lampu padam sejak pukul 19.00"
+                        class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                    >{{ old('description') }}</textarea>
+                </div>
+
+                <button type="submit" id="btn-submit-fault-ticket" class="mt-1 w-full rounded-xl bg-rose-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-rose-400 transition cursor-pointer">
+                    Catat Gangguan &amp; Kirim Notifikasi ke Teknisi
+                </button>
+            </form>
+        </div>
+    @endif
+
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+        <h2 class="text-base font-bold text-white mb-4">Log Pengiriman Notifikasi Gangguan (KAN-48)</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
+                    <tr>
+                        <th class="px-3 py-2">Waktu</th>
+                        <th class="px-3 py-2">Tiket</th>
+                        <th class="px-3 py-2">Kanal &amp; Tujuan</th>
+                        <th class="px-3 py-2">Status</th>
+                        <th class="px-3 py-2">Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                    @forelse ($lamp->faultNotificationLogs as $notificationLog)
+                        <tr>
+                            <td class="px-3 py-2 text-xs text-slate-400 whitespace-nowrap">{{ $notificationLog->created_at?->format('Y-m-d H:i:s') }}</td>
+                            <td class="px-3 py-2 font-mono text-xs text-amber-400">{{ $notificationLog->faultTicket?->ticket_code ?? '-' }}</td>
+                            <td class="px-3 py-2 text-xs text-white">
+                                {{ $notificationLog->channel->label() }}
+                                <span class="block font-mono text-slate-400">{{ $notificationLog->recipient ?? '-' }}</span>
+                            </td>
+                            <td class="px-3 py-2">
+                                <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $notificationLog->wasSent() ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-300' : 'bg-rose-500/20 border-rose-500/30 text-rose-300' }}">
+                                    {{ $notificationLog->status->label() }}
+                                </span>
+                            </td>
+                            <td class="px-3 py-2 text-xs text-slate-300">{{ $notificationLog->error_message ?? ($notificationLog->response_code !== null ? 'HTTP '.$notificationLog->response_code : '-') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-3 py-4 text-center text-slate-400">Belum ada notifikasi gangguan untuk lampu ini.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 @endsection
 
