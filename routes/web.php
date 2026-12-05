@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FaultTicketController;
 use App\Http\Controllers\LampController;
 use App\Http\Controllers\OperationParameterController;
 use App\Http\Controllers\TelemetryController;
@@ -52,6 +53,8 @@ Route::middleware('auth')->group(function (): void {
         Route::put('/lamps/{lamp}', [LampController::class, 'update'])->name('lamps.update');
         Route::patch('/lamps/{lamp}/deactivate', [LampController::class, 'deactivate'])->name('lamps.deactivate');
         Route::delete('/lamps/{lamp}', [LampController::class, 'destroy'])->name('lamps.destroy');
+
+        Route::post('/lamps/{lamp}/fault-tickets', [FaultTicketController::class, 'store'])->name('lamps.fault-tickets.store');
 
         Route::post('/operation-parameters', [OperationParameterController::class, 'store'])->name('operation-parameters.store');
         Route::put('/operation-parameters/{operationParameter}', [OperationParameterController::class, 'update'])->name('operation-parameters.update');
