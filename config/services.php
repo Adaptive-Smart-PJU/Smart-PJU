@@ -35,4 +35,37 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Fault Notification (KAN-48 / KF-10)
+    |--------------------------------------------------------------------------
+    |
+    | Channel used to deliver fault alerts to the technician group. Supported:
+    | "telegram", "whatsapp" (Fonnte-compatible gateway), "webhook", "log".
+    |
+    */
+
+    'fault_notification' => [
+        'channel' => env('FAULT_NOTIFICATION_CHANNEL', 'log'),
+        'timezone' => env('FAULT_NOTIFICATION_TIMEZONE', 'Asia/Jakarta'),
+        'connect_timeout' => (int) env('FAULT_NOTIFICATION_CONNECT_TIMEOUT', 3),
+        'timeout' => (int) env('FAULT_NOTIFICATION_TIMEOUT', 5),
+
+        'telegram' => [
+            'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+            'chat_id' => env('TELEGRAM_TECHNICIAN_CHAT_ID'),
+        ],
+
+        'whatsapp' => [
+            'api_url' => env('WHATSAPP_API_URL', 'https://api.fonnte.com/send'),
+            'token' => env('WHATSAPP_API_TOKEN'),
+            'target' => env('WHATSAPP_TECHNICIAN_GROUP_ID'),
+        ],
+
+        'webhook' => [
+            'url' => env('FAULT_NOTIFICATION_WEBHOOK_URL'),
+            'secret' => env('FAULT_NOTIFICATION_WEBHOOK_SECRET'),
+        ],
+    ],
+
 ];
