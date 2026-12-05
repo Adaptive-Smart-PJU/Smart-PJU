@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Enums\NotificationChannel;
+use App\Enums\NotificationStatus;
 use App\Enums\TicketStatus;
 use App\Enums\UserRole;
+use App\Models\FaultNotificationLog;
 use App\Models\FaultTicket;
 use App\Models\Lamp;
 use App\Models\TicketFollowUp;
 use App\Models\User;
+use App\Services\FaultNotificationService;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -22,6 +26,7 @@ class FaultTicketSeeder extends Seeder
      */
     public function run(): void
     {
+        $notificationService = app(FaultNotificationService::class);
         $pengelola = User::query()->where('role', UserRole::Pengelola)->first()
             ?? User::factory()->pengelola()->create();
 
@@ -94,6 +99,22 @@ class FaultTicketSeeder extends Seeder
             $ticket = FaultTicket::updateOrCreate(
                 ['ticket_code' => $definition['ticket_code']],
                 $definition,
+            );
+
+            $ticket->loadMissing('lamp');
+
+            FaultNotificationLog::firstOrCreate(
+                ['fault_ticket_id' => $ticket->id],
+                [
+                    'channel' => NotificationChannel::Telegram,
+                    'recipient' => 'Grup Teknisi Lapangan PJU',
+                    'message' => $notificationService->buildMessage($ticket),
+                    'status' => NotificationStatus::Sent,
+                    'response_code' => 200,
+                    'response_body' => '{"ok":true}',
+                    'error_message' => null,
+                    'sent_at' => $ticket->detected_at ?? now(),
+                ],
             );
 
             if ($ticket->status === TicketStatus::InProgress) {
