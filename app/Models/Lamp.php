@@ -122,6 +122,19 @@ class Lamp extends Model
     }
 
     /**
+     * @return HasMany<SensorReadingHistory, $this>
+     */
+    public function sensorReadingHistories(): HasMany
+    {
+        return $this->hasMany(SensorReadingHistory::class);
+    }
+
+    /**
+     * @return HasMany<ConfigurationHistory, $this>
+     */
+    public function configurationHistories(): HasMany
+    {
+        return $this->hasMany(ConfigurationHistory::class);
      * @return HasManyThrough<FaultNotificationLog, FaultTicket, $this>
      */
     public function faultNotificationLogs(): HasManyThrough
