@@ -7,8 +7,11 @@ namespace App\Services;
 use App\Enums\FaultType;
 use App\Enums\NotificationChannel;
 use App\Enums\NotificationStatus;
+use App\Enums\TicketStatus;
 use App\Models\FaultNotificationLog;
 use App\Models\FaultTicket;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -332,5 +335,106 @@ class FaultNotificationService
         ], fn (string $secret): bool => $secret !== '');
 
         return $secrets === [] ? $text : str_replace($secrets, '[REDACTED]', $text);
+    }
+
+    /**
+     * Retrieve prioritized incoming fault notifications for technicians (KAN-49 / KF-10).
+     *
+     * @param  array{search?: ?string, severity?: ?string, fault_type?: ?string, ticket_status?: ?string, notification_status?: ?string}  $filters
+     * @return Collection<int, FaultNotificationLog>
+     */
+    public function listForTechnician(array $filters = [], ?int $limit = null): Collection
+    {
+        $search = trim((string) ($filters['search'] ?? ''));
+        $severity = trim((string) ($filters['severity'] ?? ''));
+        $faultType = trim((string) ($filters['fault_type'] ?? ''));
+        $ticketStatus = trim((string) ($filters['ticket_status'] ?? ''));
+        $notificationStatus = trim((string) ($filters['notification_status'] ?? ''));
+
+        $query = FaultNotificationLog::query()
+            ->select('fault_notification_logs.*')
+            ->join('fault_tickets', 'fault_tickets.id', '=', 'fault_notification_logs.fault_ticket_id')
+            ->join('lamps', 'lamps.id', '=', 'fault_tickets.lamp_id')
+            ->with(['faultTicket.lamp', 'faultTicket.assignee']);
+
+        if ($search !== '') {
+            $query->where(function (Builder $builder) use ($search): void {
+                $builder->where('lamps.lamp_code', 'like', '%'.$search.'%')
+                    ->orWhere('lamps.name', 'like', '%'.$search.'%')
+                    ->orWhere('lamps.location', 'like', '%'.$search.'%')
+                    ->orWhere('fault_tickets.ticket_code', 'like', '%'.$search.'%')
+                    ->orWhere('fault_tickets.title', 'like', '%'.$search.'%');
+            });
+        }
+
+        if ($severity !== '') {
+            $query->where('fault_tickets.severity', $severity);
+        }
+
+        if ($faultType !== '') {
+            $query->where('fault_tickets.fault_type', $faultType);
+        }
+
+        if ($ticketStatus !== '') {
+            $query->where('fault_tickets.status', $ticketStatus);
+        }
+
+        if ($notificationStatus !== '') {
+            $query->where('fault_notification_logs.status', $notificationStatus);
+        }
+
+        $query->orderByRaw("CASE fault_tickets.status WHEN 'RESOLVED' THEN 1 ELSE 0 END ASC")
+            ->orderByRaw("CASE fault_tickets.severity WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 WHEN 'LOW' THEN 4 ELSE 5 END ASC")
+            ->orderByRaw('COALESCE(fault_tickets.detected_at, fault_notification_logs.sent_at, fault_notification_logs.created_at) DESC')
+            ->orderByDesc('fault_notification_logs.id');
+
+        if ($limit !== null) {
+            $query->limit($limit);
+        }
+
+        return $query->get();
+    }
+
+    /**
+     * Summarize incoming fault notifications for technician prioritization (KAN-49).
+     *
+     * @return array{total: int, unresolved: int, critical_high: int, open: int, in_progress: int, sent: int, failed: int}
+     */
+    public function technicianSummary(): array
+    {
+        $row = FaultNotificationLog::query()
+            ->join('fault_tickets', 'fault_tickets.id', '=', 'fault_notification_logs.fault_ticket_id')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('SUM(CASE WHEN fault_tickets.status IN (?, ?) THEN 1 ELSE 0 END) as unresolved', [
+                TicketStatus::Open->value,
+                TicketStatus::InProgress->value,
+            ])
+            ->selectRaw("SUM(CASE WHEN fault_tickets.status IN (?, ?) AND fault_tickets.severity IN ('CRITICAL', 'HIGH') THEN 1 ELSE 0 END) as critical_high", [
+                TicketStatus::Open->value,
+                TicketStatus::InProgress->value,
+            ])
+            ->selectRaw('SUM(CASE WHEN fault_tickets.status = ? THEN 1 ELSE 0 END) as open_count', [
+                TicketStatus::Open->value,
+            ])
+            ->selectRaw('SUM(CASE WHEN fault_tickets.status = ? THEN 1 ELSE 0 END) as in_progress_count', [
+                TicketStatus::InProgress->value,
+            ])
+            ->selectRaw('SUM(CASE WHEN fault_notification_logs.status = ? THEN 1 ELSE 0 END) as sent_count', [
+                NotificationStatus::Sent->value,
+            ])
+            ->selectRaw('SUM(CASE WHEN fault_notification_logs.status = ? THEN 1 ELSE 0 END) as failed_count', [
+                NotificationStatus::Failed->value,
+            ])
+            ->first();
+
+        return [
+            'total' => (int) ($row?->total ?? 0),
+            'unresolved' => (int) ($row?->unresolved ?? 0),
+            'critical_high' => (int) ($row?->critical_high ?? 0),
+            'open' => (int) ($row?->open_count ?? 0),
+            'in_progress' => (int) ($row?->in_progress_count ?? 0),
+            'sent' => (int) ($row?->sent_count ?? 0),
+            'failed' => (int) ($row?->failed_count ?? 0),
+        ];
     }
 }

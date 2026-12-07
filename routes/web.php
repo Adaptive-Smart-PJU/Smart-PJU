@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FaultNotificationController;
 use App\Http\Controllers\FaultTicketController;
 use App\Http\Controllers\LampController;
 use App\Http\Controllers\OperationParameterController;
@@ -43,6 +44,8 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/lamps/{lamp}/intensity', [TelemetryController::class, 'updateIntensity'])->name('lamps.intensity');
 
     Route::middleware('role:teknisi')->group(function (): void {
+        Route::get('/fault-notifications', [FaultNotificationController::class, 'index'])->name('fault-notifications.index');
+        Route::get('/fault-notifications/data', [FaultNotificationController::class, 'data'])->name('fault-notifications.data');
         Route::get('/fault-tickets', [TicketFollowUpController::class, 'index'])->name('fault-tickets.index');
         Route::get('/fault-tickets/{faultTicket}', [TicketFollowUpController::class, 'show'])->name('fault-tickets.show');
         Route::post('/fault-tickets/{faultTicket}/follow-ups', [TicketFollowUpController::class, 'store'])->name('fault-tickets.follow-ups.store');
