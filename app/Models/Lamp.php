@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
@@ -134,6 +135,11 @@ class Lamp extends Model
     public function configurationHistories(): HasMany
     {
         return $this->hasMany(ConfigurationHistory::class);
+     * @return HasManyThrough<FaultNotificationLog, FaultTicket, $this>
+     */
+    public function faultNotificationLogs(): HasManyThrough
+    {
+        return $this->hasManyThrough(FaultNotificationLog::class, FaultTicket::class);
     }
 
     #[Scope]

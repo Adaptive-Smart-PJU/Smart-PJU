@@ -62,6 +62,13 @@ class LampController extends Controller
             return (new LampResource($lamp))->response();
         }
 
+        $lamp->load(['faultNotificationLogs' => function ($query): void {
+            $query->with('faultTicket')
+                ->orderByDesc('fault_notification_logs.created_at')
+                ->orderByDesc('fault_notification_logs.id')
+                ->limit(10);
+        }]);
+
         return view('lamps.show', [
             'lamp' => $lamp,
         ]);
