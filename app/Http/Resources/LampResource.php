@@ -39,6 +39,8 @@ class LampResource extends JsonResource
             'current_ampere' => $this->current_ampere,
             'power_watt' => $this->power_watt,
             'last_seen_at' => $this->last_seen_at?->toIso8601String(),
+            'unresolved_fault_tickets_count' => $this->whenCounted('unresolved_fault_tickets_count'),
+            'has_active_fault' => ((int) ($this->unresolved_fault_tickets_count ?? 0)) > 0,
             'operation_parameter' => new OperationParameterResource($this->whenLoaded('operationParameter')),
             'latest_reading' => new SensorReadingResource($this->whenLoaded('latestReading')),
         ];

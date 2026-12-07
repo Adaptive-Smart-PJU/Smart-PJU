@@ -31,6 +31,7 @@ class StoreTelemetryRequest extends FormRequest
             'voltage_volt' => ['required', 'numeric', 'min:0'],
             'current_ampere' => ['required', 'numeric', 'min:0'],
             'power_watt' => ['nullable', 'numeric', 'min:0'],
+            'power_status' => ['nullable', 'string', 'in:ON,OFF'],
         ];
     }
 }
