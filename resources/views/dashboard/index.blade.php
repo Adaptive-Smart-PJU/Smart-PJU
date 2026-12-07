@@ -179,9 +179,10 @@
                     <h2 class="text-base font-bold text-white">Peta Sebaran & Kondisi Lampu Real-Time (GIS)</h2>
                     <p class="text-xs text-slate-400">Klik titik tiang lampu untuk melihat pembacaan sensor cahaya, arus, dan intensitas terkini (KAN-39)</p>
                 </div>
-                <div class="flex items-center gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-3 text-xs">
                     <span class="inline-flex items-center gap-1.5 text-emerald-300"><span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span> ON (100%)</span>
                     <span class="inline-flex items-center gap-1.5 text-amber-300"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Redup Adaptif</span>
+                    <span class="inline-flex items-center gap-1.5 text-rose-300"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Gangguan (KAN-46)</span>
                     <span class="inline-flex items-center gap-1.5 text-slate-400"><span class="h-2.5 w-2.5 rounded-full bg-slate-500"></span> OFF / Nonaktif</span>
                 </div>
             </div>
@@ -195,7 +196,7 @@
                     IoT Gateway & Controller Node
                 </span>
                 <h2 class="text-base font-bold text-white">Ingest Telemetri Sensor & Kendali Adaptif</h2>
-                <p class="text-xs text-slate-400">Kirim pembacaan sensor cahaya, aktivitas PIR, dan kelistrikan melalui Gateway (KAN-38, KAN-44, KAN-45)</p>
+                <p class="text-xs text-slate-400">Kirim pembacaan sensor cahaya, aktivitas PIR, dan kelistrikan melalui Gateway. Arus &lt; 0.05 A saat ON otomatis mencatat tiket gangguan (KAN-38, KAN-44, KAN-45, KAN-46)</p>
             </div>
 
             <form method="POST" action="{{ route('telemetry.simulate') }}" class="flex flex-col gap-3">
@@ -312,6 +313,13 @@
                                     <span class="inline-flex items-center rounded-full bg-slate-800 border border-slate-700 px-2.5 py-0.5 text-xs font-semibold text-slate-300">
                                         OFF • 0%
                                     </span>
+                                @endif
+                                @if (($lamp->unresolved_fault_tickets_count ?? 0) > 0)
+                                    <div class="mt-1">
+                                        <span class="inline-flex items-center rounded-full bg-rose-500/20 border border-rose-500/30 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                                            GANGGUAN ({{ $lamp->unresolved_fault_tickets_count }})
+                                        </span>
+                                    </div>
                                 @endif
                                 <div class="mt-1 text-[11px] text-slate-400">
                                     Mode: <span class="font-semibold text-slate-300">{{ $lamp->operation_mode }}</span>
@@ -764,7 +772,10 @@
 
         lamps.forEach((lamp) => {
             let color = '#64748b';
-            if (lamp.is_active && lamp.power_status === 'ON') {
+            const activeFaults = lamp.unresolved_fault_tickets_count ?? 0;
+            if (lamp.has_active_fault || activeFaults > 0) {
+                color = '#f43f5e';
+            } else if (lamp.is_active && lamp.power_status === 'ON') {
                 color = lamp.intensity_percent < 100 ? '#f59e0b' : '#10b981';
             }
 
@@ -777,6 +788,10 @@
                 fillOpacity: 0.9
             });
 
+            const faultBadge = activeFaults > 0
+                ? `<div style="font-size:12px;color:#e11d48;font-weight:700;">Indikasi Gangguan: ${activeFaults} tiket aktif</div>`
+                : '';
+
             marker.bindPopup(`
                 <div style="min-width:190px;font-family:sans-serif;">
                     <div style="font-weight:700;font-size:13px;">${lamp.lamp_code} — ${lamp.name}</div>
@@ -785,6 +800,7 @@
                     <div style="font-size:12px;"><strong>Status:</strong> ${lamp.power_status} (${lamp.intensity_percent}%)</div>
                     <div style="font-size:12px;"><strong>Sensor Cahaya:</strong> ${lamp.lux_value} Lux</div>
                     <div style="font-size:12px;"><strong>Daya:</strong> ${lamp.power_watt} W (${lamp.current_ampere} A)</div>
+                    ${faultBadge}
                 </div>
             `);
 

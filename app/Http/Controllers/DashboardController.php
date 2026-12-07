@@ -26,6 +26,7 @@ class DashboardController extends Controller
 
         $lampsQuery = Lamp::query()
             ->with(['operationParameter', 'latestReading'])
+            ->withCount(['faultTickets as unresolved_fault_tickets_count' => fn ($query) => $query->unresolved()])
             ->orderBy('lamp_code')
             ->orderBy('id');
 
@@ -42,6 +43,7 @@ class DashboardController extends Controller
 
         $allLamps = Lamp::query()
             ->with(['operationParameter', 'latestReading'])
+            ->withCount(['faultTickets as unresolved_fault_tickets_count' => fn ($query) => $query->unresolved()])
             ->orderBy('lamp_code')
             ->orderBy('id')
             ->get();
@@ -95,6 +97,7 @@ class DashboardController extends Controller
     {
         $lamps = Lamp::query()
             ->with(['operationParameter', 'latestReading'])
+            ->withCount(['faultTickets as unresolved_fault_tickets_count' => fn ($query) => $query->unresolved()])
             ->orderBy('lamp_code')
             ->orderBy('id')
             ->get();

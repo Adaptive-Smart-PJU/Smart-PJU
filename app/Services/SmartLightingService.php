@@ -5,15 +5,24 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\SensorHistoryEventSource;
+use App\Models\FaultTicket;
 use App\Models\Lamp;
 use App\Models\OperationParameter;
 use App\Models\SensorReading;
 
 class SmartLightingService
 {
+    private ?FaultTicket $lastDetectedFaultTicket = null;
+
     public function __construct(
         public readonly OperationalHistoryService $historyService,
+        public readonly FaultDetectionService $faultDetectionService,
     ) {}
+
+    public function lastDetectedFaultTicket(): ?FaultTicket
+    {
+        return $this->lastDetectedFaultTicket;
+    }
 
     /**
      * Evaluate hysteresis light threshold to determine ON/OFF status (KAN-44 / KF-04).
@@ -65,6 +74,7 @@ class SmartLightingService
      */
     public function ingestGatewayTelemetry(Lamp $lamp, array $payload): SensorReading
     {
+        $this->lastDetectedFaultTicket = null;
         $lamp->loadMissing('operationParameter');
 
         $luxValue = (float) ($payload['lux_value'] ?? $lamp->lux_value);
@@ -103,7 +113,7 @@ class SmartLightingService
             'last_seen_at' => $recordedAt,
         ]);
 
-        return SensorReading::create([
+        $reading = SensorReading::create([
             'lamp_id' => $lamp->id,
             'gateway_id' => (string) ($payload['gateway_id'] ?? 'GW-TELU-01'),
             'lux_value' => $luxValue,
@@ -115,6 +125,10 @@ class SmartLightingService
             'intensity_percent' => $intensityPercent,
             'recorded_at' => $recordedAt,
         ]);
+
+        $this->lastDetectedFaultTicket = $this->faultDetectionService->detectAndRecordFromTelemetry($lamp, $reading);
+
+        return $reading;
     }
 
     /**
