@@ -36,6 +36,9 @@
                             Daftar & Detail Lampu
                         </a>
                         @if (auth()->user()->isTeknisi())
+                            <a id="nav-fault-notifications-link" href="{{ route('fault-notifications.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('fault-notifications.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                                Notifikasi Gangguan
+                            </a>
                             <a href="{{ route('fault-tickets.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('fault-tickets.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
                                 Tiket Gangguan
                             </a>

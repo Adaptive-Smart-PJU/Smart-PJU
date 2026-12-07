@@ -78,6 +78,98 @@
         </div>
     </div>
 
+    @if (auth()->user()->isTeknisi())
+        <!-- Panel Notifikasi Gangguan Masuk untuk Teknisi (KAN-49 / KF-10) -->
+        <section id="panel-technician-notifications" class="rounded-2xl border border-rose-500/30 bg-slate-900/85 p-5 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="inline-block rounded-md bg-rose-500/15 px-2 py-0.5 text-[11px] font-mono font-semibold text-rose-300">
+                            KAN-49 • Prioritas Penanganan Teknisi
+                        </span>
+                        @if (($faultNotificationSummary['critical_high'] ?? 0) > 0)
+                            <span class="inline-flex items-center rounded-full bg-rose-500/20 border border-rose-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">
+                                {{ $faultNotificationSummary['critical_high'] }} Prioritas Tinggi/Kritis
+                            </span>
+                        @endif
+                    </div>
+                    <h2 class="text-base font-bold text-white">Notifikasi Gangguan Masuk</h2>
+                    <p class="text-xs text-slate-400">Daftar peringatan gangguan terbaru diurutkan berdasarkan urgensi agar teknisi dapat memprioritaskan lokasi penanganan segera</p>
+                </div>
+                <a href="{{ route('fault-notifications.index') }}" id="btn-view-all-notifications" class="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 transition">
+                    Lihat Semua Notifikasi ({{ $faultNotificationSummary['total'] ?? 0 }})
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+                        <tr>
+                            <th class="px-3 py-2.5">Prioritas</th>
+                            <th class="px-3 py-2.5">Kode Lampu &amp; Lokasi</th>
+                            <th class="px-3 py-2.5">Jenis Gangguan</th>
+                            <th class="px-3 py-2.5">Waktu</th>
+                            <th class="px-3 py-2.5">Status Tiket</th>
+                            <th class="px-3 py-2.5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        @php
+                            $severityBadges = [
+                                'CRITICAL' => 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                                'HIGH' => 'bg-orange-500/20 text-orange-300 border-orange-500/30',
+                                'MEDIUM' => 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                                'LOW' => 'bg-slate-700 text-slate-300 border-slate-600',
+                            ];
+                        @endphp
+                        @forelse ($faultNotifications as $notification)
+                            @php
+                                $ticket = $notification->faultTicket;
+                                $lamp = $ticket?->lamp;
+                                $faultType = $ticket !== null ? \App\Enums\FaultType::tryFrom((string) $ticket->fault_type) : null;
+                                $occurredAt = $ticket?->detected_at ?? $notification->sent_at ?? $notification->created_at;
+                            @endphp
+                            <tr class="hover:bg-slate-800/40">
+                                <td class="px-3 py-3">
+                                    <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $severityBadges[$ticket?->severity ?? 'MEDIUM'] ?? $severityBadges['MEDIUM'] }}">
+                                        {{ $ticket?->severity ?? 'MEDIUM' }}
+                                    </span>
+                                </td>
+                                <td class="px-3 py-3">
+                                    <div class="font-mono font-bold text-amber-400">{{ $lamp?->lamp_code ?? '-' }}</div>
+                                    <div class="text-xs text-slate-300">{{ $lamp?->location ?? '-' }}</div>
+                                </td>
+                                <td class="px-3 py-3">
+                                    <div class="text-xs font-semibold text-white">{{ $faultType?->label() ?? $ticket?->fault_type ?? '-' }}</div>
+                                    <div class="text-xs text-slate-400 line-clamp-1">{{ $ticket?->title ?? '-' }}</div>
+                                </td>
+                                <td class="px-3 py-3 text-xs text-slate-400 whitespace-nowrap">
+                                    {{ $occurredAt?->format('d/m/Y H:i') ?? '-' }}
+                                </td>
+                                <td class="px-3 py-3">
+                                    <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $ticket?->status === \App\Enums\TicketStatus::Resolved ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-300' : 'bg-sky-500/20 border-sky-500/30 text-sky-300' }}">
+                                        {{ $ticket?->status?->label() ?? '-' }}
+                                    </span>
+                                </td>
+                                <td class="px-3 py-3 text-right whitespace-nowrap">
+                                    @if ($ticket !== null)
+                                        <a href="{{ route('fault-tickets.show', $ticket) }}" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-slate-700">
+                                            Tindak Lanjut
+                                        </a>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-3 py-6 text-center text-xs text-slate-400">Belum ada notifikasi gangguan yang masuk.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
+
     <!-- GIS Map & Live Telemetry Simulator (KAN-39, KAN-38, KAN-44, KAN-45) -->
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <!-- Interactive GIS Map (KAN-39) -->
