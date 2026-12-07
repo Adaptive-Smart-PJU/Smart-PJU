@@ -135,6 +135,9 @@ class Lamp extends Model
     public function configurationHistories(): HasMany
     {
         return $this->hasMany(ConfigurationHistory::class);
+    }
+
+    /**
      * @return HasManyThrough<FaultNotificationLog, FaultTicket, $this>
      */
     public function faultNotificationLogs(): HasManyThrough
