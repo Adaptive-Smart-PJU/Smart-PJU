@@ -82,4 +82,20 @@ return [
         'min_normal_current_ampere' => (float) env('FAULT_MIN_NORMAL_CURRENT_AMPERE', 0.05),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Energy Recapitulation (KAN-56 / KF-13)
+    |--------------------------------------------------------------------------
+    |
+    | Default nominal wattage, electricity tariff (IDR/kWh), and tail interval
+    | used when integrating periodic adaptive vs 100% baseline consumption.
+    |
+    */
+
+    'energy_recap' => [
+        'default_nominal_power_watt' => (float) env('ENERGY_DEFAULT_NOMINAL_POWER_WATT', 100.0),
+        'tariff_per_kwh' => (float) env('ENERGY_TARIFF_PER_KWH', 1500.0),
+        'default_reading_interval_minutes' => (int) env('ENERGY_DEFAULT_READING_INTERVAL_MINUTES', 60),
+    ],
+
 ];
