@@ -68,4 +68,18 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Fault Detection (KAN-46 / KF-08)
+    |--------------------------------------------------------------------------
+    |
+    | Minimum normal current threshold (in Amperes) when a lamp is commanded ON.
+    | Readings below this threshold trigger an automatic FaultTicket.
+    |
+    */
+
+    'fault_detection' => [
+        'min_normal_current_ampere' => (float) env('FAULT_MIN_NORMAL_CURRENT_AMPERE', 0.05),
+    ],
+
 ];

@@ -32,15 +32,38 @@ class TelemetryController extends Controller
             : Lamp::where('controller_device_id', (string) $validated['controller_device_id'])->firstOrFail();
 
         $reading = $this->lightingService->ingestGatewayTelemetry($lamp, $validated);
+        $detectedFault = $this->lightingService->lastDetectedFaultTicket();
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return (new SensorReadingResource($reading->load('lamp')))
+                ->additional([
+                    'meta' => [
+                        'fault_detected' => $detectedFault !== null,
+                        'fault_ticket' => $detectedFault !== null ? [
+                            'id' => $detectedFault->id,
+                            'ticket_code' => $detectedFault->ticket_code,
+                            'fault_type' => $detectedFault->fault_type,
+                            'severity' => $detectedFault->severity,
+                            'status' => $detectedFault->status->value,
+                        ] : null,
+                    ],
+                ])
                 ->response()
                 ->setStatusCode(201);
         }
 
+        $statusMessage = "Data telemetri sensor untuk {$lamp->lamp_code} berhasil disimpan melalui Gateway.";
+
+        if ($detectedFault !== null) {
+            $statusMessage .= sprintf(
+                ' Indikasi gangguan otomatis terdeteksi (arus %.3f A < ambang normal), tiket %s berhasil dicatat.',
+                (float) $reading->current_ampere,
+                $detectedFault->ticket_code,
+            );
+        }
+
         return redirect()->route('dashboard')
-            ->with('status', "Data telemetri sensor untuk {$lamp->lamp_code} berhasil disimpan melalui Gateway.");
+            ->with('status', $statusMessage);
     }
 
     /**
