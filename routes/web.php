@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EnergyRecapController;
 use App\Http\Controllers\FaultNotificationController;
 use App\Http\Controllers\FaultTicketController;
 use App\Http\Controllers\LampController;
@@ -62,5 +63,8 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/operation-parameters', [OperationParameterController::class, 'store'])->name('operation-parameters.store');
         Route::put('/operation-parameters/{operationParameter}', [OperationParameterController::class, 'update'])->name('operation-parameters.update');
         Route::delete('/operation-parameters/{operationParameter}', [OperationParameterController::class, 'destroy'])->name('operation-parameters.destroy');
+
+        Route::get('/energy-recaps', [EnergyRecapController::class, 'index'])->name('energy-recaps.index');
+        Route::post('/energy-recaps/generate', [EnergyRecapController::class, 'store'])->name('energy-recaps.store');
     });
 });

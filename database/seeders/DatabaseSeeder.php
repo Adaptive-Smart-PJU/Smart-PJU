@@ -193,6 +193,7 @@ class DatabaseSeeder extends Seeder
             FaultTicketSeeder::class,
             SensorReadingHistorySeeder::class,
             ConfigurationHistorySeeder::class,
+            EnergyRecapSeeder::class,
         ]);
     }
 }
