@@ -90,6 +90,14 @@ class Lamp extends Model
     }
 
     /**
+     * @return HasMany<ConfigurationLog, $this>
+     */
+    public function configurationLogs(): HasMany
+    {
+        return $this->hasMany(ConfigurationLog::class);
+    }
+
+    /**
      * @return HasMany<SensorReading, $this>
      */
     public function sensorReadings(): HasMany

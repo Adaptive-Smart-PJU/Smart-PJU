@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FaultTicketController;
 use App\Http\Controllers\LampController;
+use App\Http\Controllers\OperationalHistoryController;
 use App\Http\Controllers\OperationParameterController;
 use App\Http\Controllers\TelemetryController;
 use App\Http\Controllers\TicketFollowUpController;
@@ -49,6 +50,8 @@ Route::middleware('auth')->group(function (): void {
     });
 
     Route::middleware('role:pengelola')->group(function (): void {
+        Route::get('/riwayat-operasional', [OperationalHistoryController::class, 'index'])->name('operational-history.index');
+
         Route::post('/lamps', [LampController::class, 'store'])->name('lamps.store');
         Route::put('/lamps/{lamp}', [LampController::class, 'update'])->name('lamps.update');
         Route::patch('/lamps/{lamp}/deactivate', [LampController::class, 'deactivate'])->name('lamps.deactivate');

@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreOperationParameterRequest;
 use App\Http\Requests\UpdateOperationParameterRequest;
 use App\Http\Resources\OperationParameterResource;
+use App\Models\ConfigurationLog;
 use App\Models\OperationParameter;
 use App\Services\SmartLightingService;
 use Illuminate\Http\JsonResponse;
@@ -57,6 +58,11 @@ class OperationParameterController extends Controller
             'energy_saving_end_time',
         ]);
 
+        $existingParameter = OperationParameter::where('lamp_id', $validated['lamp_id'])->first();
+        $previousValues = $existingParameter !== null
+            ? $this->extractParameterSnapshot($existingParameter)
+            : null;
+
         $parameter = OperationParameter::updateOrCreate(
             ['lamp_id' => $validated['lamp_id']],
             array_merge($validated, [
@@ -64,6 +70,13 @@ class OperationParameterController extends Controller
                 'is_active' => true,
                 'synced_to_gateway_at' => now(),
             ]),
+        );
+
+        $this->recordConfigurationLog(
+            $parameter,
+            $existingParameter !== null ? 'updated' : 'created',
+            $request->user()?->id,
+            $previousValues,
         );
 
         if ($request->expectsJson() || $request->is('api/*')) {
@@ -93,10 +106,19 @@ class OperationParameterController extends Controller
             'energy_saving_end_time',
         ]);
 
+        $previousValues = $this->extractParameterSnapshot($operationParameter);
+
         $operationParameter->update(array_merge($validated, [
             'is_custom' => true,
             'synced_to_gateway_at' => now(),
         ]));
+
+        $this->recordConfigurationLog(
+            $operationParameter->refresh(),
+            'updated',
+            $request->user()?->id,
+            $previousValues,
+        );
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return (new OperationParameterResource($operationParameter->refresh()))->response();
@@ -117,7 +139,15 @@ class OperationParameterController extends Controller
             abort(403, 'Akses ditolak untuk peran Anda.');
         }
 
+        $previousValues = $this->extractParameterSnapshot($operationParameter);
         $resetParameter = $this->lightingService->resetOperationParameterToDefault($operationParameter);
+
+        $this->recordConfigurationLog(
+            $resetParameter,
+            'reset_to_default',
+            $request->user()?->id,
+            $previousValues,
+        );
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return (new OperationParameterResource($resetParameter))->response();
@@ -125,5 +155,57 @@ class OperationParameterController extends Controller
 
         return redirect()->route('dashboard')
             ->with('status', 'Profil parameter operasi kustom telah direset ke nilai bawaan yang aman.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function extractParameterSnapshot(OperationParameter $parameter): array
+    {
+        return $parameter->only([
+            'profile_name',
+            'lux_threshold',
+            'hysteresis_lux',
+            'dim_intensity_percent',
+            'bright_intensity_percent',
+            'energy_saving_start_time',
+            'energy_saving_end_time',
+            'is_custom',
+            'is_active',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $previousValues
+     */
+    private function recordConfigurationLog(
+        OperationParameter $parameter,
+        string $action,
+        ?int $userId,
+        ?array $previousValues = null,
+    ): void {
+        $newValues = $this->extractParameterSnapshot($parameter);
+
+        $summary = sprintf(
+            'Ambang Lux: %s lx (Histeresis: %s lx), Redup: %d%%, Terang: %d%%, Hemat Energi: %s–%s',
+            $parameter->lux_threshold,
+            $parameter->hysteresis_lux,
+            $parameter->dim_intensity_percent,
+            $parameter->bright_intensity_percent,
+            $parameter->energy_saving_start_time,
+            $parameter->energy_saving_end_time,
+        );
+
+        ConfigurationLog::create([
+            'lamp_id' => $parameter->lamp_id,
+            'operation_parameter_id' => $parameter->id,
+            'user_id' => $userId,
+            'action' => $action,
+            'profile_name' => $parameter->profile_name,
+            'summary' => $summary,
+            'previous_values' => $previousValues,
+            'new_values' => $newValues,
+            'recorded_at' => now(),
+        ]);
     }
 }
