@@ -35,6 +35,11 @@
                         <a href="{{ route('lamps.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('lamps.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
                             Daftar & Detail Lampu
                         </a>
+                        @if (auth()->user()->isPengelola())
+                            <a id="nav-energy-recaps-link" href="{{ route('energy-recaps.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('energy-recaps.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
+                                Rekapitulasi Energi
+                            </a>
+                        @endif
                         @if (auth()->user()->isTeknisi())
                             <a id="nav-fault-notifications-link" href="{{ route('fault-notifications.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('fault-notifications.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white' }}">
                                 Notifikasi Gangguan
@@ -65,6 +70,27 @@
                     </form>
                 </div>
             </div>
+            <nav class="flex md:hidden items-center gap-2 overflow-x-auto border-t border-slate-800/80 px-4 py-2 text-xs">
+                <a href="{{ route('dashboard') }}" class="shrink-0 rounded-lg px-2.5 py-1.5 font-medium {{ request()->routeIs('dashboard') ? 'bg-slate-800 text-amber-400' : 'text-slate-300' }}">
+                    Dashboard
+                </a>
+                <a href="{{ route('lamps.index') }}" class="shrink-0 rounded-lg px-2.5 py-1.5 font-medium {{ request()->routeIs('lamps.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300' }}">
+                    Daftar Lampu
+                </a>
+                @if (auth()->user()->isPengelola())
+                    <a href="{{ route('energy-recaps.index') }}" class="shrink-0 rounded-lg px-2.5 py-1.5 font-medium {{ request()->routeIs('energy-recaps.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300' }}">
+                        Rekapitulasi Energi
+                    </a>
+                @endif
+                @if (auth()->user()->isTeknisi())
+                    <a href="{{ route('fault-notifications.index') }}" class="shrink-0 rounded-lg px-2.5 py-1.5 font-medium {{ request()->routeIs('fault-notifications.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300' }}">
+                        Notifikasi
+                    </a>
+                    <a href="{{ route('fault-tickets.index') }}" class="shrink-0 rounded-lg px-2.5 py-1.5 font-medium {{ request()->routeIs('fault-tickets.*') ? 'bg-slate-800 text-amber-400' : 'text-slate-300' }}">
+                        Tiket Gangguan
+                    </a>
+                @endif
+            </nav>
         </header>
     @endauth
 

@@ -21,6 +21,12 @@
                 <span>Sinkronisasi Real-Time</span>
             </button>
             @if (auth()->user()->isPengelola())
+                <a
+                    href="{{ route('energy-recaps.index') }}"
+                    class="rounded-xl border border-sky-500/40 bg-sky-500/15 px-3.5 py-2 text-xs font-semibold text-sky-300 hover:bg-sky-500/25 transition"
+                >
+                    Rekapitulasi Energi (KAN-57)
+                </a>
                 <button
                     type="button"
                     id="btn-open-add-lamp"
