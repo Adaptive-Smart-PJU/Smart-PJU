@@ -3,90 +3,90 @@
 @section('content')
 <div class="flex flex-col gap-6">
     {{-- Breadcrumb & Header --}}
-    <div>
-        <a href="{{ route('fault-tickets.index') }}" class="text-xs font-semibold text-amber-400 hover:text-amber-300">&larr; Kembali ke Daftar Tiket</a>
-        <h1 class="mt-1 text-2xl font-bold text-white">{{ $ticket->title }}</h1>
-        <p class="text-sm text-slate-400">Tiket {{ $ticket->ticket_code }} — {{ $ticket->lamp?->lamp_code }} • {{ $ticket->lamp?->location }}</p>
+    <div class="border-b-[1.5px] border-[#0B192C] pb-5">
+        <a href="{{ route('fault-tickets.index') }}" class="font-mono text-xs font-bold uppercase tracking-wider text-[#C41E22] hover:underline">&larr; Kembali ke Daftar Tiket</a>
+        <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#0B192C]">{{ $ticket->title }}</h1>
+        <p class="mt-1 font-mono text-xs text-[#475569]">Tiket {{ $ticket->ticket_code }} — {{ $ticket->lamp?->lamp_code }} • {{ $ticket->lamp?->location }}</p>
     </div>
 
     {{-- Ticket Detail Cards --}}
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-            <h2 class="text-base font-bold text-white mb-4">Informasi Tiket Gangguan</h2>
+        <div class="border-[1.5px] border-[#0B192C] border-l-4 border-l-[#C41E22] bg-white p-6">
+            <h2 class="text-base font-extrabold text-[#0B192C] mb-4 border-b border-[#E2E8F0] pb-2">Informasi Tiket Gangguan</h2>
             <dl class="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                    <dt class="text-xs text-slate-400">Kode Tiket</dt>
-                    <dd class="font-mono font-bold text-amber-400">{{ $ticket->ticket_code }}</dd>
+                    <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Kode Tiket</dt>
+                    <dd class="font-mono font-bold text-[#0B192C] mt-0.5">{{ $ticket->ticket_code }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs text-slate-400">Jenis Gangguan</dt>
+                    <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Jenis Gangguan</dt>
                     @php
                         $faultTypeEnum = \App\Enums\FaultType::tryFrom((string) $ticket->fault_type);
                     @endphp
-                    <dd class="font-semibold text-white">
+                    <dd class="font-bold text-[#0B192C] mt-0.5">
                         {{ $faultTypeEnum?->label() ?? $ticket->fault_type }}
-                        <span class="block font-mono text-[11px] text-slate-400">{{ $ticket->fault_type }}</span>
+                        <span class="block font-mono text-[11px] text-[#64748B]">{{ $ticket->fault_type }}</span>
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-xs text-slate-400">Prioritas</dt>
-                    <dd>
+                    <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Prioritas</dt>
+                    <dd class="mt-0.5">
                         @php
                             $severityColors = [
-                                'CRITICAL' => 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-                                'HIGH' => 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-                                'MEDIUM' => 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-                                'LOW' => 'bg-slate-700 text-slate-300 border-slate-600',
+                                'CRITICAL' => 'bg-[#C41E22] text-white border-[#C41E22]',
+                                'HIGH' => 'bg-[#FEF2F2] text-[#C41E22] border-[#C41E22]',
+                                'MEDIUM' => 'bg-[#FEF3C7] text-[#B45309] border-[#F59E0B]',
+                                'LOW' => 'bg-[#F1F5F9] text-[#475569] border-[#94A3B8]',
                             ];
                         @endphp
-                        <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $severityColors[$ticket->severity] ?? $severityColors['MEDIUM'] }}">
+                        <span class="inline-flex border px-2 py-0.5 font-mono text-[11px] font-bold {{ $severityColors[$ticket->severity] ?? $severityColors['MEDIUM'] }}">
                             {{ $ticket->severity }}
                         </span>
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-xs text-slate-400">Status</dt>
-                    <dd>
+                    <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Status</dt>
+                    <dd class="mt-0.5">
                         @php
                             $statusBadgeClasses = match ($ticket->status) {
-                                \App\Enums\TicketStatus::Resolved => 'bg-emerald-500/20 border-emerald-500/30 text-emerald-300',
-                                \App\Enums\TicketStatus::InProgress => 'bg-amber-500/20 border-amber-500/30 text-amber-300',
-                                default => 'bg-sky-500/20 border-sky-500/30 text-sky-300',
+                                \App\Enums\TicketStatus::Resolved => 'bg-[#ECFDF5] border-[#059669] text-[#059669]',
+                                \App\Enums\TicketStatus::InProgress => 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309]',
+                                default => 'bg-[#EFF6FF] border-[#0B192C] text-[#0B192C]',
                             };
                         @endphp
-                        <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold {{ $statusBadgeClasses }}">
+                        <span class="inline-flex border px-2 py-0.5 font-mono text-[11px] font-bold {{ $statusBadgeClasses }}">
                             {{ $ticket->status->label() }}
                         </span>
                     </dd>
                 </div>
                 <div>
-                    <dt class="text-xs text-slate-400">Waktu Terdeteksi</dt>
-                    <dd class="text-white">{{ $ticket->detected_at?->format('d/m/Y H:i:s') ?? '-' }}</dd>
+                    <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Waktu Terdeteksi</dt>
+                    <dd class="font-mono text-xs text-[#0B192C] mt-0.5">{{ $ticket->detected_at?->format('d/m/Y H:i:s') ?? '-' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs text-slate-400">Pelapor</dt>
-                    <dd class="text-white">{{ $ticket->reporter?->name ?? 'Sistem (Otomatis)' }}</dd>
+                    <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Pelapor</dt>
+                    <dd class="text-[#0B192C] font-semibold mt-0.5">{{ $ticket->reporter?->name ?? 'Sistem (Otomatis)' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs text-slate-400">Teknisi Ditugaskan</dt>
-                    <dd class="text-white">{{ $ticket->assignee?->name ?? 'Belum ditugaskan' }}</dd>
+                    <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Teknisi Ditugaskan</dt>
+                    <dd class="text-[#0B192C] font-semibold mt-0.5">{{ $ticket->assignee?->name ?? 'Belum ditugaskan' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-xs text-slate-400">Waktu Selesai</dt>
-                    <dd class="text-white">{{ $ticket->resolved_at?->format('d/m/Y H:i:s') ?? '-' }}</dd>
+                    <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Waktu Selesai</dt>
+                    <dd class="font-mono text-xs text-[#0B192C] mt-0.5">{{ $ticket->resolved_at?->format('d/m/Y H:i:s') ?? '-' }}</dd>
                 </div>
                 <div class="col-span-2">
-                    <dt class="text-xs text-slate-400">Deskripsi</dt>
-                    <dd class="text-white text-sm mt-1">{{ $ticket->description ?? 'Tidak ada deskripsi tambahan.' }}</dd>
+                    <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Deskripsi</dt>
+                    <dd class="text-[#475569] text-sm mt-1">{{ $ticket->description ?? 'Tidak ada deskripsi tambahan.' }}</dd>
                 </div>
             </dl>
         </div>
 
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-base font-bold text-white">Informasi Lampu Terkait</h2>
+        <div class="border-[1.5px] border-[#0B192C] border-l-4 border-l-[#0B192C] bg-white p-6">
+            <div class="flex items-center justify-between mb-4 border-b border-[#E2E8F0] pb-2">
+                <h2 class="text-base font-extrabold text-[#0B192C]">Informasi Lampu Terkait</h2>
                 @if ($ticket->lamp)
-                    <a href="{{ route('lamps.show', $ticket->lamp) }}" class="text-xs font-semibold text-amber-400 hover:text-amber-300">
+                    <a href="{{ route('lamps.show', $ticket->lamp) }}" class="font-mono text-xs font-bold text-[#C41E22] hover:underline">
                         Lihat Detail Lampu &rarr;
                     </a>
                 @endif
@@ -94,75 +94,108 @@
             @if ($ticket->lamp)
                 <dl class="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                        <dt class="text-xs text-slate-400">Kode Lampu</dt>
-                        <dd class="font-mono font-bold text-amber-400">{{ $ticket->lamp->lamp_code }}</dd>
+                        <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Kode Lampu</dt>
+                        <dd class="font-mono font-bold text-[#0B192C] mt-0.5">{{ $ticket->lamp->lamp_code }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs text-slate-400">ID Controller</dt>
-                        <dd class="font-mono font-bold text-sky-300">{{ $ticket->lamp->controller_device_id }}</dd>
+                        <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">ID Controller</dt>
+                        <dd class="font-mono font-bold text-[#C41E22] mt-0.5">{{ $ticket->lamp->controller_device_id }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs text-slate-400">Lokasi</dt>
-                        <dd class="text-white">{{ $ticket->lamp->location }}</dd>
+                        <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Lokasi</dt>
+                        <dd class="text-[#0B192C] mt-0.5">{{ $ticket->lamp->location }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs text-slate-400">Koordinat</dt>
-                        <dd class="text-white">{{ $ticket->lamp->latitude }}, {{ $ticket->lamp->longitude }}</dd>
+                        <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Koordinat</dt>
+                        <dd class="font-mono text-xs text-[#0B192C] mt-0.5">{{ $ticket->lamp->latitude }}, {{ $ticket->lamp->longitude }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs text-slate-400">Status & Intensitas</dt>
-                        <dd class="font-semibold text-white">{{ $ticket->lamp->power_status }} ({{ $ticket->lamp->intensity_percent }}%)</dd>
+                        <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Status &amp; Intensitas</dt>
+                        <dd class="font-bold text-[#0B192C] mt-0.5">{{ $ticket->lamp->power_status }} ({{ $ticket->lamp->intensity_percent }}%)</dd>
                     </div>
                     <div>
-                        <dt class="text-xs text-slate-400">Sensor Arus</dt>
-                        <dd class="text-white">{{ $ticket->lamp->current_ampere }} A ({{ $ticket->lamp->power_watt }} W)</dd>
+                        <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Sensor Arus</dt>
+                        <dd class="font-mono text-xs text-[#0B192C] mt-0.5">{{ $ticket->lamp->current_ampere }} A ({{ $ticket->lamp->power_watt }} W)</dd>
                     </div>
                 </dl>
             @else
-                <p class="text-sm text-slate-400">Data lampu tidak tersedia.</p>
+                <p class="text-sm text-[#64748B]">Data lampu tidak tersedia.</p>
             @endif
         </div>
     </div>
 
     {{-- Follow-Up History --}}
-    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-        <h2 class="text-base font-bold text-white mb-4">Riwayat Tindak Lanjut ({{ $ticket->followUps->count() }} catatan)</h2>
-        <div class="overflow-x-auto">
+    <div class="border-[1.5px] border-[#0B192C] bg-white p-4 sm:p-6">
+        <h2 class="text-base font-extrabold text-[#0B192C] mb-4">Riwayat Tindak Lanjut ({{ $ticket->followUps->count() }} catatan)</h2>
+
+        <!-- Mobile Cards: Riwayat Tindak Lanjut -->
+        <div class="md:hidden flex flex-col gap-3">
+            @forelse ($ticket->followUps as $followUp)
+                @php
+                    $followUpStatusBadge = match ($followUp->status_after) {
+                        \App\Enums\TicketStatus::Resolved => 'bg-[#ECFDF5] border-[#059669] text-[#059669]',
+                        \App\Enums\TicketStatus::InProgress => 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309]',
+                        default => 'bg-[#EFF6FF] border-[#0B192C] text-[#0B192C]',
+                    };
+                @endphp
+                <div class="border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 flex flex-col gap-2 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-[11px] text-[#64748B]">{{ $followUp->inspected_at?->format('d/m/Y H:i') }}</span>
+                        <span class="inline-flex border px-2 py-0.5 font-mono text-[10px] font-bold {{ $followUpStatusBadge }}">
+                            {{ $followUp->status_after?->label() ?? '-' }}
+                        </span>
+                    </div>
+                    <div class="font-bold text-[#0B192C]">{{ $followUp->technician?->name ?? '-' }}</div>
+                    <div class="text-[#0B192C]">{{ $followUp->inspection_result }}</div>
+                    @if ($followUp->repair_action)
+                        <div class="text-[#475569]"><strong class="text-[#0B192C]">Tindakan:</strong> {{ $followUp->repair_action }}</div>
+                    @endif
+                    @if ($followUp->replaced_components)
+                        <div class="font-mono text-[#B45309]"><strong>Komponen:</strong> {{ $followUp->replaced_components }}</div>
+                    @endif
+                </div>
+            @empty
+                <div class="border border-[#CBD5E1] p-4 text-center text-xs text-[#64748B]">Belum ada catatan tindak lanjut pada tiket ini.</div>
+            @endforelse
+        </div>
+
+        <!-- Desktop Table: Riwayat Tindak Lanjut -->
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
+                <thead class="border-b-[1.5px] border-[#0B192C] bg-[#F8FAFC] font-mono text-[11px] uppercase text-[#475569]">
                     <tr>
-                        <th class="px-3 py-2">Waktu Pemeriksaan</th>
-                        <th class="px-3 py-2">Teknisi</th>
-                        <th class="px-3 py-2">Hasil Pemeriksaan Lapangan</th>
-                        <th class="px-3 py-2">Tindakan Perbaikan</th>
-                        <th class="px-3 py-2">Komponen Diganti</th>
-                        <th class="px-3 py-2">Status Setelah</th>
+                        <th class="px-3 py-2.5">Waktu Pemeriksaan</th>
+                        <th class="px-3 py-2.5">Teknisi</th>
+                        <th class="px-3 py-2.5">Hasil Pemeriksaan Lapangan</th>
+                        <th class="px-3 py-2.5">Tindakan Perbaikan</th>
+                        <th class="px-3 py-2.5">Komponen Diganti</th>
+                        <th class="px-3 py-2.5">Status Setelah</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800">
+                <tbody class="divide-y divide-[#E2E8F0]">
                     @forelse ($ticket->followUps as $followUp)
                         @php
                             $followUpStatusBadge = match ($followUp->status_after) {
-                                \App\Enums\TicketStatus::Resolved => 'bg-emerald-500/20 border-emerald-500/30 text-emerald-300',
-                                \App\Enums\TicketStatus::InProgress => 'bg-amber-500/20 border-amber-500/30 text-amber-300',
-                                default => 'bg-sky-500/20 border-sky-500/30 text-sky-300',
+                                \App\Enums\TicketStatus::Resolved => 'bg-[#ECFDF5] border-[#059669] text-[#059669]',
+                                \App\Enums\TicketStatus::InProgress => 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309]',
+                                default => 'bg-[#EFF6FF] border-[#0B192C] text-[#0B192C]',
                             };
                         @endphp
-                        <tr>
-                            <td class="px-3 py-2 text-xs text-slate-400 whitespace-nowrap">{{ $followUp->inspected_at?->format('d/m/Y H:i') }}</td>
-                            <td class="px-3 py-2 text-xs text-white">{{ $followUp->technician?->name ?? '-' }}</td>
-                            <td class="px-3 py-2 text-xs text-white">{{ $followUp->inspection_result }}</td>
-                            <td class="px-3 py-2 text-xs text-slate-300">{{ $followUp->repair_action ?? '-' }}</td>
-                            <td class="px-3 py-2 text-xs text-amber-300">{{ $followUp->replaced_components ?? '-' }}</td>
-                            <td class="px-3 py-2 text-xs whitespace-nowrap">
-                                <span class="inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold {{ $followUpStatusBadge }}">
+                        <tr class="hover:bg-[#F8FAFC]">
+                            <td class="px-3 py-2.5 font-mono text-xs text-[#64748B] whitespace-nowrap">{{ $followUp->inspected_at?->format('d/m/Y H:i') }}</td>
+                            <td class="px-3 py-2.5 text-xs font-bold text-[#0B192C]">{{ $followUp->technician?->name ?? '-' }}</td>
+                            <td class="px-3 py-2.5 text-xs text-[#0B192C]">{{ $followUp->inspection_result }}</td>
+                            <td class="px-3 py-2.5 text-xs text-[#475569]">{{ $followUp->repair_action ?? '-' }}</td>
+                            <td class="px-3 py-2.5 font-mono text-xs font-semibold text-[#B45309]">{{ $followUp->replaced_components ?? '-' }}</td>
+                            <td class="px-3 py-2.5 text-xs whitespace-nowrap">
+                                <span class="inline-flex border px-2 py-0.5 font-mono text-[11px] font-bold {{ $followUpStatusBadge }}">
                                     {{ $followUp->status_after?->label() ?? '-' }}
                                 </span>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-3 py-4 text-center text-slate-400">Belum ada catatan tindak lanjut pada tiket ini.</td>
+                            <td colspan="6" class="px-3 py-4 text-center text-[#64748B]">Belum ada catatan tindak lanjut pada tiket ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -172,73 +205,73 @@
 
     {{-- Follow-Up Form (KAN-52) --}}
     @if ($ticket->status !== \App\Enums\TicketStatus::Resolved)
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-            <div class="mb-4">
-                <span class="inline-block rounded-md bg-sky-500/15 px-2 py-0.5 text-[11px] font-mono font-semibold text-sky-300 mb-1">
+        <div class="border-[1.5px] border-[#0B192C] border-l-4 border-l-[#FBBF24] bg-white p-6">
+            <div class="mb-4 border-b border-[#E2E8F0] pb-3">
+                <span class="inline-block bg-[#FBBF24] border border-[#0B192C] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0B192C] mb-1.5">
                     KAN-52 • Pencatatan Tindak Lanjut
                 </span>
-                <h2 class="text-base font-bold text-white">Tambah Catatan Pemeriksaan & Perbaikan</h2>
-                <p class="text-xs text-slate-400">Catat hasil pemeriksaan lapangan dan tindakan perbaikan yang dilakukan pada tiket gangguan ini</p>
+                <h2 class="text-base font-extrabold text-[#0B192C]">Tambah Catatan Pemeriksaan &amp; Perbaikan</h2>
+                <p class="text-xs text-[#475569]">Catat hasil pemeriksaan lapangan dan tindakan perbaikan yang dilakukan pada tiket gangguan ini</p>
             </div>
 
             <form method="POST" action="{{ route('fault-tickets.follow-ups.store', $ticket) }}" class="flex flex-col gap-3">
                 @csrf
                 <div>
-                    <label for="inspection_result" class="block text-xs font-semibold text-slate-300 mb-1">Hasil Pemeriksaan Lapangan <span class="text-rose-400">*</span></label>
+                    <label for="inspection_result" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Hasil Pemeriksaan Lapangan <span class="text-[#C41E22]">*</span></label>
                     <textarea
                         id="inspection_result"
                         name="inspection_result"
                         rows="3"
                         required
                         placeholder="Contoh: Ditemukan driver LED terbakar, terminal konektor dalam kondisi korosi ringan, tegangan masuk normal 220V..."
-                        class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                        class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0B192C] placeholder-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
                     >{{ old('inspection_result') }}</textarea>
                 </div>
 
                 <div>
-                    <label for="repair_action" class="block text-xs font-semibold text-slate-300 mb-1">Tindakan Perbaikan yang Dilakukan</label>
+                    <label for="repair_action" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Tindakan Perbaikan yang Dilakukan</label>
                     <textarea
                         id="repair_action"
                         name="repair_action"
                         rows="2"
                         placeholder="Contoh: Melepas unit driver lama, membersihkan soket konektor, memasang driver LED pengganti 100W baru..."
-                        class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                        class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0B192C] placeholder-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
                     >{{ old('repair_action') }}</textarea>
                 </div>
 
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                        <label for="replaced_components" class="block text-xs font-semibold text-slate-300 mb-1">Komponen yang Diganti</label>
+                        <label for="replaced_components" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Komponen yang Diganti</label>
                         <input
                             id="replaced_components"
                             type="text"
                             name="replaced_components"
                             value="{{ old('replaced_components') }}"
                             placeholder="Contoh: Driver LED 100W, Fuse 10A, Gasket silikon"
-                            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                            class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0B192C] placeholder-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
                         >
                     </div>
                     <div>
-                        <label for="inspected_at" class="block text-xs font-semibold text-slate-300 mb-1">Waktu Pemeriksaan <span class="text-rose-400">*</span></label>
+                        <label for="inspected_at" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Waktu Pemeriksaan <span class="text-[#C41E22]">*</span></label>
                         <input
                             id="inspected_at"
                             type="datetime-local"
                             name="inspected_at"
                             value="{{ old('inspected_at', now()->format('Y-m-d\TH:i')) }}"
                             required
-                            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
+                            class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0B192C] focus:border-[#0B192C] focus:outline-none"
                         >
                     </div>
                 </div>
 
-                <button type="submit" id="btn-submit-follow-up" class="mt-1 w-full rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-sky-400 transition cursor-pointer">
+                <button type="submit" id="btn-submit-follow-up" class="mt-1 w-full bg-[#C41E22] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#A3161A] transition cursor-pointer">
                     Simpan Catatan Tindak Lanjut (KAN-52)
                 </button>
             </form>
         </div>
     @else
-        <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
-            <p class="text-sm font-semibold text-emerald-300">Tiket ini telah diselesaikan pada {{ $ticket->resolved_at?->format('d/m/Y H:i:s') }}.</p>
+        <div class="border-[1.5px] border-[#059669] bg-[#ECFDF5] p-6 text-center">
+            <p class="font-mono text-sm font-bold text-[#059669]">Tiket ini telah diselesaikan pada {{ $ticket->resolved_at?->format('d/m/Y H:i:s') }}.</p>
         </div>
     @endif
 </div>

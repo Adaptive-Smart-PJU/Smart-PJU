@@ -1,9 +1,304 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+        'Courier New', monospace;
+}
+
+html,
+body {
+    overflow-x: hidden;
+}
+
+.pju-dot-grid {
+    background-image: radial-gradient(rgba(11, 25, 44, 0.14) 1px, transparent 1px);
+    background-size: 14px 14px;
+}
+
+.pju-dot-grid-light {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px);
+    background-size: 9px 9px;
+}
+
+.pju-eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    background-color: #fbbf24;
+    border: 1.5px solid #0b192c;
+    color: #0b192c;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.85rem;
+}
+
+.pju-frame {
+    border: 1.5px solid #0b192c;
+    background-color: #ffffff;
+}
+
+.pju-stamp {
+    background-color: #0b192c;
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.75rem;
+}
+
+/* =========================================================
+   Pitch-Black OLED Dark Mode (#000000)
+   ========================================================= */
+html.dark {
+    color-scheme: dark;
+    background-color: #000000;
+}
+
+html.dark body {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+html.dark .pju-dot-grid {
+    background-image: radial-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px);
+}
+
+html.dark .pju-frame {
+    background-color: #000000;
+    border-color: #1e293b;
+}
+
+html.dark .pju-stamp {
+    background-color: #0b192c;
+    color: #fbbf24;
+    border: 1.5px solid #fbbf24;
+}
+
+html.dark .pju-eyebrow-pill {
+    background-color: #fbbf24;
+    border-color: #fbbf24;
+    color: #000000;
+}
+
+/* Surfaces */
+html.dark .bg-white {
+    background-color: #000000;
+}
+
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#F1F5F9\] {
+    background-color: #070b14;
+}
+
+html.dark .hover\:bg-\[\#F8FAFC\]:hover,
+html.dark .hover\:bg-\[\#F1F5F9\]:hover {
+    background-color: #0e1629;
+}
+
+html.dark .bg-\[\#0B192C\] {
+    background-color: #0f294a;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+html.dark .bg-\[\#0B192C\] .text-\[\#FBBF24\] {
+    color: #fbbf24;
+}
+
+html.dark .hover\:bg-\[\#0B192C\]:hover {
+    background-color: #fbbf24;
+    color: #000000 !important;
+    border-color: #fbbf24;
+}
+
+html.dark .bg-\[\#C41E22\] {
+    background-color: #dc2626;
+    box-shadow: 0 2px 14px rgba(220, 38, 38, 0.28);
+}
+
+html.dark .bg-\[\#C41E22\]:hover {
+    background-color: #ef4444;
+}
+
+/* Borders & Dividers */
+html.dark .border-\[\#0B192C\],
+html.dark .border-b-\[\#0B192C\],
+html.dark .border-\[\#CBD5E1\],
+html.dark .border-\[\#E2E8F0\] {
+    border-color: #1e293b;
+}
+
+html.dark .divide-\[\#E2E8F0\] > :not(:last-child) {
+    border-color: #1e293b;
+}
+
+/* Vivid Top & Left Card Accent Borders + Subtle Top Gradients */
+html.dark .border-t-\[\#0B192C\] {
+    border-top-color: #38bdf8;
+    background-image: linear-gradient(180deg, rgba(56, 189, 248, 0.12) 0%, #000000 55%);
+}
+
+html.dark .border-t-\[\#059669\] {
+    border-top-color: #10b981;
+    background-image: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, #000000 55%);
+}
+
+html.dark .border-t-\[\#FBBF24\] {
+    border-top-color: #fbbf24;
+    background-image: linear-gradient(180deg, rgba(251, 191, 36, 0.12) 0%, #000000 55%);
+}
+
+html.dark .border-t-\[\#C41E22\] {
+    border-top-color: #ef4444;
+    background-image: linear-gradient(180deg, rgba(239, 68, 68, 0.14) 0%, #000000 55%);
+}
+
+html.dark .border-l-\[\#0B192C\] {
+    border-left-color: #38bdf8;
+}
+
+html.dark .border-l-\[\#C41E22\] {
+    border-left-color: #ef4444;
+}
+
+html.dark .border-l-\[\#FBBF24\] {
+    border-left-color: #fbbf24;
+}
+
+html.dark .border-l-\[\#059669\] {
+    border-left-color: #10b981;
+}
+
+/* Typography & Accent Preservation */
+html.dark .text-\[\#0B192C\]:not(.bg-\[\#FBBF24\]):not(.pju-eyebrow-pill) {
+    color: #ffffff;
+}
+
+html.dark td :is(div, span, p).font-mono.font-bold.text-\[\#0B192C\]:not(.bg-\[\#FBBF24\]) {
+    color: #fbbf24;
+}
+
+html.dark .bg-\[\#FBBF24\] {
+    background-color: #fbbf24;
+    border-color: #fbbf24;
+    color: #000000 !important;
+}
+
+html.dark .bg-\[\#FBBF24\] * {
+    color: #000000 !important;
+}
+
+html.dark .hover\:bg-\[\#F59E0B\]:hover,
+html.dark .hover\:bg-\[\#FBBF24\]:hover {
+    background-color: #f59e0b;
+    border-color: #f59e0b;
+    color: #000000 !important;
+}
+
+html.dark .text-\[\#475569\] {
+    color: #d4d4d8;
+}
+
+html.dark .text-\[\#64748B\],
+html.dark .text-\[\#94A3B8\] {
+    color: #a1a1aa;
+}
+
+html.dark .text-\[\#B45309\] {
+    color: #fbbf24;
+}
+
+html.dark .text-\[\#059669\] {
+    color: #34d399;
+}
+
+html.dark .text-\[\#C41E22\]:not(.bg-\[\#C41E22\]) {
+    color: #f87171;
+}
+
+/* Tinted Status Badges & Alerts */
+html.dark .bg-\[\#ECFDF5\] {
+    background-color: rgba(5, 150, 105, 0.16);
+    color: #34d399;
+    border-color: #059669;
+}
+
+html.dark .bg-\[\#FEF3C7\] {
+    background-color: rgba(251, 191, 36, 0.15);
+    color: #fbbf24;
+    border-color: #d97706;
+}
+
+html.dark .bg-\[\#FEF2F2\] {
+    background-color: rgba(196, 30, 34, 0.2);
+    color: #f87171;
+    border-color: #c41e22;
+}
+
+html.dark .bg-\[\#EFF6FF\] {
+    background-color: rgba(56, 189, 248, 0.15);
+    color: #7dd3fc;
+    border-color: #0284c7;
+}
+
+/* Form Controls */
+html.dark input:not([type='checkbox']):not([type='radio']),
+html.dark select,
+html.dark textarea {
+    background-color: #000000;
+    color: #ffffff;
+    border-color: #273449;
+}
+
+html.dark input:not([type='checkbox']):not([type='radio']):focus,
+html.dark select:focus,
+html.dark textarea:focus {
+    border-color: #fbbf24;
+}
+
+html.dark select option {
+    background-color: #000000;
+    color: #ffffff;
+}
+
+/* Leaflet GIS Map Dark Styling */
+html.dark #pju-gis-map {
+    background-color: #000000;
+}
+
+html.dark #pju-gis-map .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(95%);
+}
+
+html.dark #pju-gis-map .leaflet-popup-content-wrapper,
+html.dark #pju-gis-map .leaflet-popup-tip {
+    background-color: #070b14;
+    color: #ffffff;
+    border: 1px solid #1e293b;
+    border-radius: 0;
+}
+
+html.dark #pju-gis-map .leaflet-popup-content * {
+    color: #e4e4e7;
+}
+
+html.dark nav[data-mobile-nav] {
+    background-color: #000000;
+    border-color: #1e293b;
+}
+
+html.dark nav[data-mobile-nav] a.border-t-2 {
+    border-top-color: #fbbf24;
+    color: #fbbf24;
+    background-color: rgba(251, 191, 36, 0.08);
 }

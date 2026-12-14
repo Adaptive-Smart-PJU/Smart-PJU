@@ -1,95 +1,116 @@
 @extends('layouts.app', ['title' => 'Registrasi Akun — Smart-PJU'])
 
 @section('content')
-<div class="flex min-h-[80vh] items-center justify-center">
-    <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-8 shadow-2xl">
-        <div class="mb-6 text-center">
-            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/40 bg-amber-500/15 text-amber-400 font-bold text-lg">
-                PJU
+<div class="py-4 sm:py-6">
+    <div class="mx-auto max-w-3xl text-center mb-8">
+        <div class="pju-eyebrow-pill">
+            REGISTRASI PENGGUNA · SMART-PJU
+        </div>
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[#0B192C] sm:text-4xl">
+            Buat akun akses sistem penerangan jalan pintar
+        </h1>
+    </div>
+
+    <div class="mx-auto max-w-2xl relative border-[1.5px] border-[#0B192C] bg-[#F8FAFC] p-6 sm:p-10 overflow-hidden pju-dot-grid">
+        <!-- Bauhaus Decorative Geometry -->
+        <div class="pointer-events-none select-none" aria-hidden="true">
+            <div class="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-[#FBBF24] overflow-hidden">
+                <div class="h-full w-1/2 pju-dot-grid-light"></div>
             </div>
-            <h1 class="text-2xl font-bold text-white">Registrasi Pengguna</h1>
-            <p class="mt-1 text-sm text-slate-400">Buat akun Pengelola atau Teknisi Smart-PJU</p>
+            <div class="absolute -bottom-8 -left-6 h-32 w-32 -rotate-12 bg-[#C41E22] overflow-hidden">
+                <div class="ml-auto h-full w-1/2 pju-dot-grid-light"></div>
+            </div>
+            <div class="pju-stamp absolute bottom-3 right-3 z-20">
+                SMART-PJU · RBAC
+            </div>
         </div>
 
-        <form method="POST" action="{{ route('register.submit') }}" class="flex flex-col gap-4">
-            @csrf
-            <div>
-                <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nama Lengkap</label>
-                <input
-                    id="name"
-                    type="text"
-                    name="name"
-                    value="{{ old('name') }}"
-                    required
-                    placeholder="Nama Lengkap Anda"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
-                >
+        <div class="relative z-10 mx-auto w-full max-w-md border-[1.5px] border-[#0B192C] bg-white p-6 sm:p-7">
+            <div class="mb-5 border-b border-[#E2E8F0] pb-4">
+                <span class="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#64748B]">PENDAFTARAN AKUN BARU</span>
+                <h2 class="mt-1 text-xl font-extrabold text-[#0B192C]">Registrasi Pengguna</h2>
+                <p class="mt-1 text-xs text-[#64748B]">Buat akun Pengelola atau Teknisi Smart-PJU</p>
             </div>
 
-            <div>
-                <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Alamat Email</label>
-                <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    value="{{ old('email') }}"
-                    required
-                    placeholder="nama@smartpju.id"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+            <form method="POST" action="{{ route('register.submit') }}" class="flex flex-col gap-4">
+                @csrf
+                <div>
+                    <label for="name" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1.5">Nama Lengkap</label>
+                    <input
+                        id="name"
+                        type="text"
+                        name="name"
+                        value="{{ old('name') }}"
+                        required
+                        placeholder="Nama Lengkap Anda"
+                        class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B192C] placeholder-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+                    >
+                </div>
+
+                <div>
+                    <label for="email" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1.5">Alamat Email</label>
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        required
+                        placeholder="nama@smartpju.id"
+                        class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B192C] placeholder-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+                    >
+                </div>
+
+                <div>
+                    <label for="role" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1.5">Peran (Role)</label>
+                    <select
+                        id="role"
+                        name="role"
+                        required
+                        class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B192C] focus:border-[#0B192C] focus:outline-none"
+                    >
+                        <option value="pengelola" {{ old('role', 'pengelola') === 'pengelola' ? 'selected' : '' }}>Pengelola (Admin / Operator Lampu)</option>
+                        <option value="teknisi" {{ old('role') === 'teknisi' ? 'selected' : '' }}>Teknisi Lapangan</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="password" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1.5">Kata Sandi</label>
+                    <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        required
+                        placeholder="Minimal 8 karakter"
+                        class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B192C] placeholder-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+                    >
+                </div>
+
+                <div>
+                    <label for="password_confirmation" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1.5">Konfirmasi Kata Sandi</label>
+                    <input
+                        id="password_confirmation"
+                        type="password"
+                        name="password_confirmation"
+                        required
+                        placeholder="Ulangi kata sandi"
+                        class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B192C] placeholder-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    id="btn-register"
+                    class="mt-1 w-full bg-[#C41E22] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#A3161A] transition cursor-pointer"
                 >
-            </div>
+                    Daftar &amp; Masuk
+                </button>
+            </form>
 
-            <div>
-                <label for="role" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Peran (Role)</label>
-                <select
-                    id="role"
-                    name="role"
-                    required
-                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
-                >
-                    <option value="pengelola" {{ old('role', 'pengelola') === 'pengelola' ? 'selected' : '' }}>Pengelola (Admin / Operator Lampu)</option>
-                    <option value="teknisi" {{ old('role') === 'teknisi' ? 'selected' : '' }}>Teknisi Lapangan</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Kata Sandi</label>
-                <input
-                    id="password"
-                    type="password"
-                    name="password"
-                    required
-                    placeholder="Minimal 8 karakter"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
-                >
-            </div>
-
-            <div>
-                <label for="password_confirmation" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Konfirmasi Kata Sandi</label>
-                <input
-                    id="password_confirmation"
-                    type="password"
-                    name="password_confirmation"
-                    required
-                    placeholder="Ulangi kata sandi"
-                    class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
-                >
-            </div>
-
-            <button
-                type="submit"
-                id="btn-register"
-                class="mt-2 w-full rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-400 transition cursor-pointer"
-            >
-                Daftar & Masuk
-            </button>
-        </form>
-
-        <p class="mt-5 text-center text-xs text-slate-400">
-            Sudah memiliki akun?
-            <a href="{{ route('login') }}" class="font-semibold text-amber-400 hover:text-amber-300">Masuk di sini</a>
-        </p>
+            <p class="mt-5 border-t border-[#E2E8F0] pt-4 text-center text-xs text-[#475569]">
+                Sudah memiliki akun?
+                <a href="{{ route('login') }}" class="font-bold text-[#C41E22] hover:underline">Masuk di sini &rarr;</a>
+            </p>
+        </div>
     </div>
 </div>
 @endsection
-
