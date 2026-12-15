@@ -16,6 +16,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TicketFollowUpController extends Controller
 {
@@ -108,5 +109,53 @@ class TicketFollowUpController extends Controller
         return redirect()
             ->route('fault-tickets.show', $faultTicket)
             ->with('status', 'Catatan tindak lanjut berhasil disimpan.');
+    }
+
+    /**
+     * Delete an erroneous follow-up note from the technician (KAN-55).
+     */
+    public function destroy(
+        Request $request,
+        FaultTicket $faultTicket,
+        TicketFollowUp $followUp,
+    ): RedirectResponse|JsonResponse {
+        if ($faultTicket->status === TicketStatus::Resolved) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Catatan tindak lanjut pada tiket yang sudah selesai tidak dapat dihapus.',
+                ], 422);
+            }
+
+            return redirect()
+                ->route('fault-tickets.show', $faultTicket)
+                ->withErrors([
+                    'follow_up' => 'Catatan tindak lanjut pada tiket yang sudah selesai tidak dapat dihapus.',
+                ]);
+        }
+
+        abort_if(
+            $followUp->technician_id !== null && $followUp->technician_id !== $request->user()->id,
+            403,
+            'Anda hanya dapat menghapus catatan tindak lanjut yang Anda buat sendiri.',
+        );
+
+        DB::transaction(function () use ($faultTicket, $followUp): void {
+            $followUp->delete();
+
+            if ($faultTicket->status === TicketStatus::InProgress && $faultTicket->followUps()->doesntExist()) {
+                $faultTicket->update(['status' => TicketStatus::Open]);
+            }
+        });
+
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json([
+                'message' => 'Catatan tindak lanjut berhasil dihapus.',
+                'ticket_status' => $faultTicket->fresh()->status->value,
+            ]);
+        }
+
+        return redirect()
+            ->route('fault-tickets.show', $faultTicket)
+            ->with('status', 'Catatan tindak lanjut berhasil dihapus.');
     }
 }
