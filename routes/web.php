@@ -69,5 +69,6 @@ Route::middleware('auth')->group(function (): void {
 
         Route::get('/energy-recaps', [EnergyRecapController::class, 'index'])->name('energy-recaps.index');
         Route::post('/energy-recaps/generate', [EnergyRecapController::class, 'store'])->name('energy-recaps.store');
+        Route::match(['put', 'patch'], '/energy-recaps/{energyRecap}', [EnergyRecapController::class, 'update'])->name('energy-recaps.update');
     });
 });
