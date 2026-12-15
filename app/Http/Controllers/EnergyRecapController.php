@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\RecapPeriodType;
+use App\Http\Requests\EnergyRecapQueryRequest;
 use App\Http\Requests\StoreEnergyRecapRequest;
 use App\Http\Resources\EnergyRecapResource;
 use App\Models\EnergyRecap;
 use App\Models\Lamp;
 use App\Services\EnergyCalculationService;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -21,10 +23,42 @@ class EnergyRecapController extends Controller
     ) {}
 
     /**
-     * List persisted periodic energy recaps (KAN-56 / KF-13).
+     * Get energy consumption recap & adaptive savings estimation for reporting/charts (KAN-57 / KF-13).
      */
-    public function index(Request $request): JsonResponse
+    public function recap(EnergyRecapQueryRequest $request): JsonResponse
     {
+        $validated = $request->validated();
+        $period = (string) ($validated['period'] ?? 'daily');
+        $startDate = isset($validated['start_date']) ? Carbon::parse((string) $validated['start_date']) : null;
+        $endDate = isset($validated['end_date']) ? Carbon::parse((string) $validated['end_date']) : null;
+        $lamp = isset($validated['lamp_id']) ? Lamp::query()->findOrFail((int) $validated['lamp_id']) : null;
+
+        $report = $this->energyCalculationService->generateEnergyRecapReport(
+            $period,
+            $startDate,
+            $endDate,
+            $lamp,
+        );
+
+        return response()->json($report);
+    }
+
+    /**
+     * Display the energy savings & consumption recap page or return persisted recaps as JSON (KAN-56, KAN-57 / KF-13).
+     */
+    public function index(Request $request): View|JsonResponse
+    {
+        if (! $request->expectsJson() && ! $request->is('api/*')) {
+            $lamps = Lamp::query()
+                ->orderBy('lamp_code')
+                ->orderBy('id')
+                ->get(['id', 'lamp_code', 'name', 'nominal_power_watt']);
+
+            return view('energy-recaps.index', [
+                'lamps' => $lamps,
+            ]);
+        }
+
         $periodType = strtoupper($request->string('period_type')->trim()->toString());
         $scope = strtoupper($request->string('scope')->trim()->toString());
         $lampId = $request->input('lamp_id');

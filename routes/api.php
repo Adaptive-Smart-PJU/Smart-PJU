@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EnergyRecapController;
 use App\Http\Controllers\LampController;
 use App\Http\Controllers\OperationParameterController;
 use App\Http\Controllers\TelemetryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/monitoring/status', [DashboardController::class, 'monitoringStatus'])->name('api.monitoring.status');
+Route::get('/energy-recap', [EnergyRecapController::class, 'recap'])->name('api.energy-recap');
 Route::get('/lamps', [LampController::class, 'index'])->name('api.lamps.index');
 Route::get('/lamps/{lamp}', [LampController::class, 'show'])->name('api.lamps.show');
 
