@@ -91,7 +91,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Real-time monitoring endpoint (KAN-39 / KF-07).
+     * Real-time monitoring & GIS map data endpoint (KAN-39 / KAN-98 / KF-07).
      */
     public function monitoringStatus(): JsonResponse
     {
