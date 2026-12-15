@@ -50,6 +50,9 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/fault-tickets', [TicketFollowUpController::class, 'index'])->name('fault-tickets.index');
         Route::get('/fault-tickets/{faultTicket}', [TicketFollowUpController::class, 'show'])->name('fault-tickets.show');
         Route::post('/fault-tickets/{faultTicket}/follow-ups', [TicketFollowUpController::class, 'store'])->name('fault-tickets.follow-ups.store');
+        Route::delete('/fault-tickets/{faultTicket}/follow-ups/{followUp}', [TicketFollowUpController::class, 'destroy'])
+            ->scopeBindings()
+            ->name('fault-tickets.follow-ups.destroy');
     });
 
     Route::middleware('role:pengelola')->group(function (): void {

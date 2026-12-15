@@ -137,6 +137,8 @@
                         \App\Enums\TicketStatus::InProgress => 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309]',
                         default => 'bg-[#EFF6FF] border-[#0B192C] text-[#0B192C]',
                     };
+                    $canDeleteFollowUp = $ticket->status !== \App\Enums\TicketStatus::Resolved
+                        && ($followUp->technician_id === null || $followUp->technician_id === auth()->id());
                 @endphp
                 <div class="border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 flex flex-col gap-2 text-xs">
                     <div class="flex items-center justify-between gap-2">
@@ -152,6 +154,25 @@
                     @endif
                     @if ($followUp->replaced_components)
                         <div class="font-mono text-[#B45309]"><strong>Komponen:</strong> {{ $followUp->replaced_components }}</div>
+                    @endif
+                    @if ($canDeleteFollowUp)
+                        <div class="pt-2 mt-1 border-t border-[#E2E8F0]">
+                            <form
+                                method="POST"
+                                action="{{ route('fault-tickets.follow-ups.destroy', [$ticket, $followUp]) }}"
+                                onsubmit="return confirm('Hapus catatan tindak lanjut ini? Tindakan ini tidak dapat dibatalkan.')"
+                            >
+                                @csrf
+                                @method('DELETE')
+                                <button
+                                    type="submit"
+                                    id="btn-delete-follow-up-mobile-{{ $followUp->id }}"
+                                    class="w-full border border-[#C41E22] bg-[#C41E22] px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#A3161A] transition cursor-pointer"
+                                >
+                                    Hapus Catatan
+                                </button>
+                            </form>
+                        </div>
                     @endif
                 </div>
             @empty
@@ -170,6 +191,7 @@
                         <th class="px-3 py-2.5">Tindakan Perbaikan</th>
                         <th class="px-3 py-2.5">Komponen Diganti</th>
                         <th class="px-3 py-2.5">Status Setelah</th>
+                        <th class="px-3 py-2.5 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0]">
@@ -180,6 +202,8 @@
                                 \App\Enums\TicketStatus::InProgress => 'bg-[#FEF3C7] border-[#F59E0B] text-[#B45309]',
                                 default => 'bg-[#EFF6FF] border-[#0B192C] text-[#0B192C]',
                             };
+                            $canDeleteFollowUp = $ticket->status !== \App\Enums\TicketStatus::Resolved
+                                && ($followUp->technician_id === null || $followUp->technician_id === auth()->id());
                         @endphp
                         <tr class="hover:bg-[#F8FAFC]">
                             <td class="px-3 py-2.5 font-mono text-xs text-[#64748B] whitespace-nowrap">{{ $followUp->inspected_at?->format('d/m/Y H:i') }}</td>
@@ -192,10 +216,32 @@
                                     {{ $followUp->status_after?->label() ?? '-' }}
                                 </span>
                             </td>
+                            <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                                @if ($canDeleteFollowUp)
+                                    <form
+                                        method="POST"
+                                        action="{{ route('fault-tickets.follow-ups.destroy', [$ticket, $followUp]) }}"
+                                        onsubmit="return confirm('Hapus catatan tindak lanjut ini? Tindakan ini tidak dapat dibatalkan.')"
+                                        class="inline-block"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+                                        <button
+                                            type="submit"
+                                            id="btn-delete-follow-up-{{ $followUp->id }}"
+                                            class="border border-[#C41E22] bg-[#C41E22] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#A3161A] transition cursor-pointer"
+                                        >
+                                            Hapus
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="font-mono text-xs text-[#94A3B8]">-</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-3 py-4 text-center text-[#64748B]">Belum ada catatan tindak lanjut pada tiket ini.</td>
+                            <td colspan="7" class="px-3 py-4 text-center text-[#64748B]">Belum ada catatan tindak lanjut pada tiket ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
