@@ -74,4 +74,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(TicketFollowUp::class, 'technician_id');
     }
+
+    /**
+     * @return HasMany<ConfigurationHistory, $this>
+     */
+    public function configurationHistories(): HasMany
+    {
+        return $this->hasMany(ConfigurationHistory::class, 'changed_by');
+    }
 }

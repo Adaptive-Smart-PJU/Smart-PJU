@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'voltage_volt',
     'current_ampere',
     'power_watt',
+    'nominal_power_watt',
     'last_seen_at',
 ])]
 class Lamp extends Model
@@ -52,6 +53,7 @@ class Lamp extends Model
         'voltage_volt' => 220.00,
         'current_ampere' => 0.000,
         'power_watt' => 0.00,
+        'nominal_power_watt' => 100.00,
     ];
 
     /**
@@ -69,6 +71,7 @@ class Lamp extends Model
             'voltage_volt' => 'float',
             'current_ampere' => 'float',
             'power_watt' => 'float',
+            'nominal_power_watt' => 'float',
             'last_seen_at' => 'datetime',
         ];
     }
@@ -130,11 +133,35 @@ class Lamp extends Model
     }
 
     /**
+     * @return HasMany<SensorReadingHistory, $this>
+     */
+    public function sensorReadingHistories(): HasMany
+    {
+        return $this->hasMany(SensorReadingHistory::class);
+    }
+
+    /**
+     * @return HasMany<ConfigurationHistory, $this>
+     */
+    public function configurationHistories(): HasMany
+    {
+        return $this->hasMany(ConfigurationHistory::class);
+    }
+
+    /**
      * @return HasManyThrough<FaultNotificationLog, FaultTicket, $this>
      */
     public function faultNotificationLogs(): HasManyThrough
     {
         return $this->hasManyThrough(FaultNotificationLog::class, FaultTicket::class);
+    }
+
+    /**
+     * @return HasMany<EnergyRecap, $this>
+     */
+    public function energyRecaps(): HasMany
+    {
+        return $this->hasMany(EnergyRecap::class);
     }
 
     #[Scope]

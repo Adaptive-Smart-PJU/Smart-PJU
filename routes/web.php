@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EnergyRecapController;
+use App\Http\Controllers\FaultNotificationController;
 use App\Http\Controllers\FaultTicketController;
 use App\Http\Controllers\LampController;
 use App\Http\Controllers\OperationalHistoryController;
@@ -44,9 +46,14 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/lamps/{lamp}/intensity', [TelemetryController::class, 'updateIntensity'])->name('lamps.intensity');
 
     Route::middleware('role:teknisi')->group(function (): void {
+        Route::get('/fault-notifications', [FaultNotificationController::class, 'index'])->name('fault-notifications.index');
+        Route::get('/fault-notifications/data', [FaultNotificationController::class, 'data'])->name('fault-notifications.data');
         Route::get('/fault-tickets', [TicketFollowUpController::class, 'index'])->name('fault-tickets.index');
         Route::get('/fault-tickets/{faultTicket}', [TicketFollowUpController::class, 'show'])->name('fault-tickets.show');
         Route::post('/fault-tickets/{faultTicket}/follow-ups', [TicketFollowUpController::class, 'store'])->name('fault-tickets.follow-ups.store');
+        Route::delete('/fault-tickets/{faultTicket}/follow-ups/{followUp}', [TicketFollowUpController::class, 'destroy'])
+            ->scopeBindings()
+            ->name('fault-tickets.follow-ups.destroy');
     });
 
     Route::middleware('role:pengelola')->group(function (): void {
@@ -62,5 +69,8 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/operation-parameters', [OperationParameterController::class, 'store'])->name('operation-parameters.store');
         Route::put('/operation-parameters/{operationParameter}', [OperationParameterController::class, 'update'])->name('operation-parameters.update');
         Route::delete('/operation-parameters/{operationParameter}', [OperationParameterController::class, 'destroy'])->name('operation-parameters.destroy');
+
+        Route::get('/energy-recaps', [EnergyRecapController::class, 'index'])->name('energy-recaps.index');
+        Route::post('/energy-recaps/generate', [EnergyRecapController::class, 'store'])->name('energy-recaps.store');
     });
 });

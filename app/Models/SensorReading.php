@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Observers\SensorReadingObserver;
 use Database\Factories\SensorReadingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[ObservedBy([SensorReadingObserver::class])]
 #[Fillable([
     'lamp_id',
     'gateway_id',
@@ -49,5 +53,13 @@ class SensorReading extends Model
     public function lamp(): BelongsTo
     {
         return $this->belongsTo(Lamp::class);
+    }
+
+    /**
+     * @return HasMany<SensorReadingHistory, $this>
+     */
+    public function histories(): HasMany
+    {
+        return $this->hasMany(SensorReadingHistory::class);
     }
 }

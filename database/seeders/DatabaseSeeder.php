@@ -189,6 +189,11 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        $this->call(FaultTicketSeeder::class);
+        $this->call([
+            FaultTicketSeeder::class,
+            SensorReadingHistorySeeder::class,
+            ConfigurationHistorySeeder::class,
+            EnergyRecapSeeder::class,
+        ]);
     }
 }

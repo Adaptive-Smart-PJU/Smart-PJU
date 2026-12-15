@@ -8,18 +8,25 @@ use App\Http\Resources\LampResource;
 use App\Models\Lamp;
 use App\Models\OperationParameter;
 use App\Models\SensorReading;
+use App\Services\FaultNotificationService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        public readonly FaultNotificationService $faultNotificationService,
+    ) {}
+
     public function index(Request $request): View
     {
         $search = $request->string('search')->trim()->toString();
 
         $lampsQuery = Lamp::query()
             ->with(['operationParameter', 'latestReading'])
+            ->withCount(['faultTickets as unresolved_fault_tickets_count' => fn ($query) => $query->unresolved()])
             ->orderBy('lamp_code')
             ->orderBy('id');
 
@@ -36,6 +43,7 @@ class DashboardController extends Controller
 
         $allLamps = Lamp::query()
             ->with(['operationParameter', 'latestReading'])
+            ->withCount(['faultTickets as unresolved_fault_tickets_count' => fn ($query) => $query->unresolved()])
             ->orderBy('lamp_code')
             ->orderBy('id')
             ->get();
@@ -62,6 +70,14 @@ class DashboardController extends Controller
             'total_power_watt' => round((float) $allLamps->sum('power_watt'), 2),
         ];
 
+        $isTeknisi = $request->user()?->isTeknisi() ?? false;
+        $faultNotifications = $isTeknisi
+            ? $this->faultNotificationService->listForTechnician([], 6)
+            : new Collection;
+        $faultNotificationSummary = $isTeknisi
+            ? $this->faultNotificationService->technicianSummary()
+            : null;
+
         return view('dashboard.index', [
             'lamps' => $lamps,
             'allLamps' => $allLamps,
@@ -69,6 +85,8 @@ class DashboardController extends Controller
             'recentReadings' => $recentReadings,
             'stats' => $stats,
             'search' => $search,
+            'faultNotifications' => $faultNotifications,
+            'faultNotificationSummary' => $faultNotificationSummary,
         ]);
     }
 
@@ -79,6 +97,7 @@ class DashboardController extends Controller
     {
         $lamps = Lamp::query()
             ->with(['operationParameter', 'latestReading'])
+            ->withCount(['faultTickets as unresolved_fault_tickets_count' => fn ($query) => $query->unresolved()])
             ->orderBy('lamp_code')
             ->orderBy('id')
             ->get();

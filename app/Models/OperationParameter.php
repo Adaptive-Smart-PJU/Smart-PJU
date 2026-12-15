@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Observers\OperationParameterObserver;
 use Database\Factories\OperationParameterFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[ObservedBy([OperationParameterObserver::class])]
 #[Fillable([
     'lamp_id',
     'profile_name',
@@ -64,6 +68,14 @@ class OperationParameter extends Model
     public function lamp(): BelongsTo
     {
         return $this->belongsTo(Lamp::class);
+    }
+
+    /**
+     * @return HasMany<ConfigurationHistory, $this>
+     */
+    public function configurationHistories(): HasMany
+    {
+        return $this->hasMany(ConfigurationHistory::class);
     }
 
     /**

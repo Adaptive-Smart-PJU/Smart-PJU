@@ -7,6 +7,7 @@ namespace Tests\Feature\Http\Controllers;
 use App\Enums\TicketStatus;
 use App\Models\FaultTicket;
 use App\Models\Lamp;
+use App\Models\TicketFollowUp;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -161,5 +162,220 @@ class TicketFollowUpControllerTest extends TestCase
 
         $response->assertSessionHasErrors(['inspected_at']);
         $this->assertDatabaseCount('ticket_follow_ups', 0);
+    }
+
+    public function test_teknisi_deletes_own_follow_up_note_and_reverts_ticket_to_open_when_last_note_removed(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $ticket = FaultTicket::factory()->inProgress()->create([
+            'assigned_to' => $teknisi->id,
+        ]);
+        $followUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => $teknisi->id,
+        ]);
+
+        $response = $this->actingAs($teknisi)->delete(
+            route('fault-tickets.follow-ups.destroy', [$ticket, $followUp]),
+        );
+
+        $response->assertRedirect(route('fault-tickets.show', $ticket));
+        $response->assertSessionHas('status', 'Catatan tindak lanjut berhasil dihapus.');
+
+        $this->assertDatabaseMissing('ticket_follow_ups', [
+            'id' => $followUp->id,
+        ]);
+        $this->assertDatabaseHas('fault_tickets', [
+            'id' => $ticket->id,
+            'status' => TicketStatus::Open->value,
+        ]);
+    }
+
+    public function test_deleting_one_of_multiple_follow_ups_keeps_ticket_in_progress(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $ticket = FaultTicket::factory()->inProgress()->create([
+            'assigned_to' => $teknisi->id,
+        ]);
+        $firstFollowUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => $teknisi->id,
+        ]);
+        $secondFollowUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => $teknisi->id,
+        ]);
+
+        $this->actingAs($teknisi)->delete(
+            route('fault-tickets.follow-ups.destroy', [$ticket, $firstFollowUp]),
+        )->assertRedirect(route('fault-tickets.show', $ticket));
+
+        $this->assertDatabaseMissing('ticket_follow_ups', ['id' => $firstFollowUp->id]);
+        $this->assertDatabaseHas('ticket_follow_ups', ['id' => $secondFollowUp->id]);
+        $this->assertDatabaseHas('fault_tickets', [
+            'id' => $ticket->id,
+            'status' => TicketStatus::InProgress->value,
+        ]);
+    }
+
+    public function test_teknisi_deletes_own_follow_up_via_json_request(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $ticket = FaultTicket::factory()->inProgress()->create([
+            'assigned_to' => $teknisi->id,
+        ]);
+        $followUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => $teknisi->id,
+        ]);
+
+        $response = $this->actingAs($teknisi)->deleteJson(
+            route('fault-tickets.follow-ups.destroy', [$ticket, $followUp]),
+        );
+
+        $response->assertOk()
+            ->assertJson([
+                'message' => 'Catatan tindak lanjut berhasil dihapus.',
+                'ticket_status' => TicketStatus::Open->value,
+            ]);
+
+        $this->assertDatabaseMissing('ticket_follow_ups', [
+            'id' => $followUp->id,
+        ]);
+    }
+
+    public function test_teknisi_cannot_delete_another_technicians_follow_up_note(): void
+    {
+        $authorTeknisi = User::factory()->teknisi()->create();
+        $otherTeknisi = User::factory()->teknisi()->create();
+        $ticket = FaultTicket::factory()->inProgress()->create();
+        $followUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => $authorTeknisi->id,
+        ]);
+
+        $this->actingAs($otherTeknisi)->delete(
+            route('fault-tickets.follow-ups.destroy', [$ticket, $followUp]),
+        )->assertForbidden();
+
+        $this->assertDatabaseHas('ticket_follow_ups', [
+            'id' => $followUp->id,
+        ]);
+    }
+
+    public function test_teknisi_cannot_delete_follow_up_on_resolved_ticket(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $ticket = FaultTicket::factory()->resolved()->create([
+            'assigned_to' => $teknisi->id,
+        ]);
+        $followUp = TicketFollowUp::factory()->resolved()->create([
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => $teknisi->id,
+        ]);
+
+        $this->actingAs($teknisi)->delete(
+            route('fault-tickets.follow-ups.destroy', [$ticket, $followUp]),
+        )->assertRedirect(route('fault-tickets.show', $ticket))
+            ->assertSessionHasErrors(['follow_up']);
+
+        $this->actingAs($teknisi)->deleteJson(
+            route('fault-tickets.follow-ups.destroy', [$ticket, $followUp]),
+        )->assertStatus(422);
+
+        $this->assertDatabaseHas('ticket_follow_ups', [
+            'id' => $followUp->id,
+        ]);
+    }
+
+    public function test_deleting_follow_up_from_mismatched_ticket_returns_not_found(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $ticketA = FaultTicket::factory()->inProgress()->create();
+        $ticketB = FaultTicket::factory()->inProgress()->create();
+        $followUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticketA->id,
+            'technician_id' => $teknisi->id,
+        ]);
+
+        $this->actingAs($teknisi)->delete(
+            route('fault-tickets.follow-ups.destroy', [$ticketB, $followUp]),
+        )->assertNotFound();
+
+        $this->assertDatabaseHas('ticket_follow_ups', [
+            'id' => $followUp->id,
+        ]);
+    }
+
+    public function test_pengelola_is_forbidden_from_deleting_follow_up_note(): void
+    {
+        $pengelola = User::factory()->pengelola()->create();
+        $ticket = FaultTicket::factory()->inProgress()->create();
+        $followUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+        ]);
+
+        $this->actingAs($pengelola)->delete(
+            route('fault-tickets.follow-ups.destroy', [$ticket, $followUp]),
+        )->assertForbidden();
+
+        $this->assertDatabaseHas('ticket_follow_ups', [
+            'id' => $followUp->id,
+        ]);
+    }
+
+    public function test_unauthenticated_user_cannot_delete_follow_up_note(): void
+    {
+        $ticket = FaultTicket::factory()->inProgress()->create();
+        $followUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+        ]);
+
+        $this->delete(
+            route('fault-tickets.follow-ups.destroy', [$ticket, $followUp]),
+        )->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('ticket_follow_ups', [
+            'id' => $followUp->id,
+        ]);
+    }
+
+    public function test_show_page_displays_delete_button_with_confirmation_only_for_deletable_follow_ups(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $otherTeknisi = User::factory()->teknisi()->create();
+
+        $inProgressTicket = FaultTicket::factory()->inProgress()->create([
+            'assigned_to' => $teknisi->id,
+        ]);
+        $ownFollowUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $inProgressTicket->id,
+            'technician_id' => $teknisi->id,
+        ]);
+        $otherFollowUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $inProgressTicket->id,
+            'technician_id' => $otherTeknisi->id,
+        ]);
+
+        $this->actingAs($teknisi)->get(route('fault-tickets.show', $inProgressTicket))
+            ->assertOk()
+            ->assertSee('btn-delete-follow-up-'.$ownFollowUp->id)
+            ->assertSee('btn-delete-follow-up-mobile-'.$ownFollowUp->id)
+            ->assertSee('return confirm(', false)
+            ->assertDontSee('btn-delete-follow-up-'.$otherFollowUp->id)
+            ->assertDontSee('btn-delete-follow-up-mobile-'.$otherFollowUp->id);
+
+        $resolvedTicket = FaultTicket::factory()->resolved()->create([
+            'assigned_to' => $teknisi->id,
+        ]);
+        $resolvedFollowUp = TicketFollowUp::factory()->resolved()->create([
+            'fault_ticket_id' => $resolvedTicket->id,
+            'technician_id' => $teknisi->id,
+        ]);
+
+        $this->actingAs($teknisi)->get(route('fault-tickets.show', $resolvedTicket))
+            ->assertOk()
+            ->assertDontSee('btn-delete-follow-up-'.$resolvedFollowUp->id)
+            ->assertDontSee('btn-delete-follow-up-mobile-'.$resolvedFollowUp->id);
     }
 }

@@ -32,15 +32,38 @@ class TelemetryController extends Controller
             : Lamp::where('controller_device_id', (string) $validated['controller_device_id'])->firstOrFail();
 
         $reading = $this->lightingService->ingestGatewayTelemetry($lamp, $validated);
+        $detectedFault = $this->lightingService->lastDetectedFaultTicket();
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return (new SensorReadingResource($reading->load('lamp')))
+                ->additional([
+                    'meta' => [
+                        'fault_detected' => $detectedFault !== null,
+                        'fault_ticket' => $detectedFault !== null ? [
+                            'id' => $detectedFault->id,
+                            'ticket_code' => $detectedFault->ticket_code,
+                            'fault_type' => $detectedFault->fault_type,
+                            'severity' => $detectedFault->severity,
+                            'status' => $detectedFault->status->value,
+                        ] : null,
+                    ],
+                ])
                 ->response()
                 ->setStatusCode(201);
         }
 
+        $statusMessage = "Data telemetri sensor untuk {$lamp->lamp_code} berhasil disimpan melalui Gateway.";
+
+        if ($detectedFault !== null) {
+            $statusMessage .= sprintf(
+                ' Indikasi gangguan otomatis terdeteksi (arus %.3f A < ambang normal), tiket %s berhasil dicatat.',
+                (float) $reading->current_ampere,
+                $detectedFault->ticket_code,
+            );
+        }
+
         return redirect()->route('dashboard')
-            ->with('status', "Data telemetri sensor untuk {$lamp->lamp_code} berhasil disimpan melalui Gateway.");
+            ->with('status', $statusMessage);
     }
 
     /**
@@ -50,36 +73,21 @@ class TelemetryController extends Controller
         UpdateLampPowerStatusRequest $request,
         Lamp $lamp,
     ): RedirectResponse|JsonResponse {
-        $lamp->loadMissing('operationParameter');
-
         $luxValue = (float) $request->validated('lux_value');
-        $evaluatedStatus = $request->validated('power_status')
-            ?? $this->lightingService->evaluatePowerStatusByLux($lamp, $luxValue);
+        $requestedStatus = $request->validated('power_status');
 
-        $intensityPercent = $evaluatedStatus === 'ON'
-            ? $this->lightingService->evaluateAdaptiveIntensity($lamp, (bool) $lamp->activity_detected, 'ON')
-            : 0;
-
-        $currentAmpere = $evaluatedStatus === 'ON'
-            ? round(0.45 * ($intensityPercent / 100), 3)
-            : 0.0;
-
-        $lamp->update([
-            'lux_value' => $luxValue,
-            'power_status' => $evaluatedStatus,
-            'intensity_percent' => $intensityPercent,
-            'current_ampere' => $currentAmpere,
-            'power_watt' => round((float) $lamp->voltage_volt * $currentAmpere, 2),
-            'connectivity_status' => 'ONLINE',
-            'last_seen_at' => now(),
-        ]);
+        $updatedLamp = $this->lightingService->updateLampPowerStatus(
+            $lamp,
+            $luxValue,
+            $requestedStatus !== null ? (string) $requestedStatus : null,
+        );
 
         if ($request->expectsJson() || $request->is('api/*')) {
-            return (new LampResource($lamp->refresh()->load('operationParameter')))->response();
+            return (new LampResource($updatedLamp->load('operationParameter')))->response();
         }
 
         return redirect()->route('dashboard')
-            ->with('status', "Status lampu {$lamp->lamp_code} diperbarui menjadi {$evaluatedStatus} (Lux: {$luxValue}).");
+            ->with('status', "Status lampu {$updatedLamp->lamp_code} diperbarui menjadi {$updatedLamp->power_status} (Lux: {$luxValue}).");
     }
 
     /**
@@ -89,31 +97,20 @@ class TelemetryController extends Controller
         UpdateLampIntensityRequest $request,
         Lamp $lamp,
     ): RedirectResponse|JsonResponse {
-        $lamp->loadMissing('operationParameter');
-
         $activityDetected = $request->boolean('activity_detected');
-        $intensityPercent = $request->validated('intensity_percent') !== null
-            ? (int) $request->validated('intensity_percent')
-            : $this->lightingService->evaluateAdaptiveIntensity($lamp, $activityDetected);
+        $requestedIntensity = $request->validated('intensity_percent');
 
-        $currentAmpere = $lamp->power_status === 'ON'
-            ? round(0.45 * ($intensityPercent / 100), 3)
-            : 0.0;
-
-        $lamp->update([
-            'activity_detected' => $activityDetected,
-            'intensity_percent' => $intensityPercent,
-            'current_ampere' => $currentAmpere,
-            'power_watt' => round((float) $lamp->voltage_volt * $currentAmpere, 2),
-            'connectivity_status' => 'ONLINE',
-            'last_seen_at' => now(),
-        ]);
+        $updatedLamp = $this->lightingService->updateLampAdaptiveIntensity(
+            $lamp,
+            $activityDetected,
+            $requestedIntensity !== null ? (int) $requestedIntensity : null,
+        );
 
         if ($request->expectsJson() || $request->is('api/*')) {
-            return (new LampResource($lamp->refresh()->load('operationParameter')))->response();
+            return (new LampResource($updatedLamp->load('operationParameter')))->response();
         }
 
         return redirect()->route('dashboard')
-            ->with('status', "Intensitas adaptif lampu {$lamp->lamp_code} diatur ke {$intensityPercent}%.");
+            ->with('status', "Intensitas adaptif lampu {$updatedLamp->lamp_code} diatur ke {$updatedLamp->intensity_percent}%.");
     }
 }
