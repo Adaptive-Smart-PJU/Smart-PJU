@@ -40,6 +40,7 @@ class LampResource extends JsonResource
             'power_watt' => $this->power_watt,
             'nominal_power_watt' => $this->nominal_power_watt,
             'last_seen_at' => $this->last_seen_at?->toIso8601String(),
+            'detail_url' => route('lamps.show', $this->resource),
             'unresolved_fault_tickets_count' => $this->whenCounted('unresolved_fault_tickets_count'),
             'has_active_fault' => ((int) ($this->unresolved_fault_tickets_count ?? 0)) > 0,
             'operation_parameter' => new OperationParameterResource($this->whenLoaded('operationParameter')),

@@ -209,14 +209,17 @@
         </section>
     @endif
 
-    <!-- GIS Map & Live Telemetry Simulator (KAN-39, KAN-38, KAN-44, KAN-45, KAN-46) -->
+    <!-- GIS Map & Live Telemetry Simulator (KAN-39, KAN-98, KAN-38, KAN-44, KAN-45, KAN-46) -->
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <!-- Interactive GIS Map (KAN-39) -->
+        <!-- Interactive GIS Map (KAN-39, KAN-98) -->
         <div class="lg:col-span-2 relative border-[1.5px] border-[#0B192C] bg-[#F8FAFC] p-5 flex flex-col gap-3 pju-dot-grid">
             <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#CBD5E1] p-3">
                 <div>
-                    <h2 class="text-base font-extrabold text-[#0B192C]">Peta Sebaran &amp; Kondisi Lampu Real-Time (GIS)</h2>
-                    <p class="text-xs text-[#475569]">Klik titik tiang lampu untuk melihat pembacaan sensor cahaya, arus, dan intensitas terkini (KAN-39)</p>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-base font-extrabold text-[#0B192C]">Peta Sebaran &amp; Kondisi Lampu Real-Time (GIS)</h2>
+                        <span class="bg-[#FEF3C7] border border-[#D97706] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#B45309]">KAN-98</span>
+                    </div>
+                    <p class="text-xs text-[#475569]">Klik titik tiang lampu untuk melihat koordinat, status nyala, intensitas, serta tautan detail perangkat (KAN-39, KAN-98)</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold">
                     <span class="inline-flex items-center gap-1.5 text-[#059669]"><span class="h-2.5 w-2.5 rounded-full bg-[#059669]"></span> ON (100%)</span>
@@ -948,25 +951,37 @@
         }).addTo(mapInstance);
 
         markerLayerGroup = L.layerGroup().addTo(mapInstance);
-        renderLampMarkers(initialLamps);
+        renderLampMarkers(initialLamps, true);
     }
 
-    function renderLampMarkers(lamps) {
+    function renderLampMarkers(lamps, fitBounds = false) {
         if (!markerLayerGroup) {
             return;
         }
         markerLayerGroup.clearLayers();
 
+        const bounds = [];
+
         lamps.forEach((lamp) => {
+            const lat = Number(lamp.latitude);
+            const lng = Number(lamp.longitude);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                return;
+            }
+            bounds.push([lat, lng]);
+
             let color = '#64748b';
+            let statusLabel = 'OFF / Nonaktif';
             const activeFaults = lamp.unresolved_fault_tickets_count ?? 0;
             if (lamp.has_active_fault || activeFaults > 0) {
                 color = '#C41E22';
+                statusLabel = 'Gangguan';
             } else if (lamp.is_active && lamp.power_status === 'ON') {
                 color = lamp.intensity_percent < 100 ? '#F59E0B' : '#059669';
+                statusLabel = lamp.intensity_percent < 100 ? 'Redup Adaptif' : 'Menyala (ON)';
             }
 
-            const marker = L.circleMarker([lamp.latitude, lamp.longitude], {
+            const marker = L.circleMarker([lat, lng], {
                 radius: 9,
                 fillColor: color,
                 color: '#0B192C',
@@ -976,23 +991,35 @@
             });
 
             const faultBadge = activeFaults > 0
-                ? `<div style="font-size:12px;color:#C41E22;font-weight:700;">Indikasi Gangguan: ${activeFaults} tiket aktif</div>`
+                ? `<div style="font-size:12px;color:#C41E22;font-weight:700;margin-top:4px;">Indikasi Gangguan: ${activeFaults} tiket aktif</div>`
                 : '';
 
+            const detailUrl = lamp.detail_url || `/lamps/${lamp.id}`;
+
             marker.bindPopup(`
-                <div style="min-width:190px;font-family:sans-serif;color:#0B192C;">
+                <div style="min-width:210px;font-family:sans-serif;color:#0B192C;">
                     <div style="font-weight:700;font-size:13px;">${lamp.lamp_code} — ${lamp.name}</div>
                     <div style="font-size:11px;color:#475569;margin-bottom:6px;">${lamp.location}</div>
+                    <div style="font-size:12px;"><strong>Koordinat:</strong> ${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
                     <div style="font-size:12px;"><strong>Controller:</strong> ${lamp.controller_device_id}</div>
-                    <div style="font-size:12px;"><strong>Status:</strong> ${lamp.power_status} (${lamp.intensity_percent}%)</div>
+                    <div style="font-size:12px;"><strong>Status:</strong> ${statusLabel} (${lamp.power_status}, ${lamp.intensity_percent}%)</div>
                     <div style="font-size:12px;"><strong>Sensor Cahaya:</strong> ${lamp.lux_value} Lux</div>
                     <div style="font-size:12px;"><strong>Daya:</strong> ${lamp.power_watt} W (${lamp.current_ampere} A)</div>
                     ${faultBadge}
+                    <div style="margin-top:8px;padding-top:6px;border-top:1px solid #E2E8F0;">
+                        <a href="${detailUrl}" style="display:inline-block;font-size:11px;font-weight:700;color:#C41E22;text-decoration:none;">
+                            Lihat Detail Perangkat &rarr;
+                        </a>
+                    </div>
                 </div>
             `);
 
             marker.addTo(markerLayerGroup);
         });
+
+        if (fitBounds && mapInstance && bounds.length > 0) {
+            mapInstance.fitBounds(bounds, { padding: [30, 30], maxZoom: 17 });
+        }
     }
 
     async function refreshRealtimeMonitoring() {
