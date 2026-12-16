@@ -50,6 +50,9 @@
                             <a id="nav-energy-recaps-link" href="{{ route('energy-recaps.index') }}" class="px-3 py-2 text-xs font-bold tracking-wide transition {{ request()->routeIs('energy-recaps.*') ? 'border-b-2 border-[#C41E22] text-[#0B192C]' : 'text-[#475569] hover:text-[#0B192C]' }}">
                                 Rekap Energi
                             </a>
+                            <a href="{{ route('operational-history.index') }}" class="px-3 py-2 text-xs font-bold tracking-wide transition {{ request()->routeIs('operational-history.*') ? 'border-b-2 border-[#C41E22] text-[#0B192C]' : 'text-[#475569] hover:text-[#0B192C]' }}">
+                                Riwayat Operasional
+                            </a>
                         @endif
                         @if (auth()->user()->isTeknisi())
                             <a id="nav-fault-notifications-link" href="{{ route('fault-notifications.index') }}" class="px-3 py-2 text-xs font-bold tracking-wide transition {{ request()->routeIs('fault-notifications.*') ? 'border-b-2 border-[#C41E22] text-[#0B192C]' : 'text-[#475569] hover:text-[#0B192C]' }}">
@@ -160,7 +163,7 @@
 
     @auth
         <nav data-mobile-nav aria-label="Navigasi Mobile" class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t-[1.5px] border-[#0B192C] bg-white">
-            <div class="grid {{ auth()->user()->isTeknisi() ? 'grid-cols-4' : 'grid-cols-3' }}">
+            <div class="grid grid-cols-4">
                 <a href="{{ route('dashboard') }}" class="flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 font-mono text-[10px] uppercase tracking-wider transition {{ request()->routeIs('dashboard') ? 'border-t-2 border-[#C41E22] text-[#C41E22] font-bold' : 'text-[#475569] font-semibold' }}">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="3" width="7" height="9" />
@@ -184,6 +187,13 @@
                             <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
                         </svg>
                         <span>Energi</span>
+                    </a>
+                    <a href="{{ route('operational-history.index') }}" class="flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 font-mono text-[10px] uppercase tracking-wider transition {{ request()->routeIs('operational-history.*') ? 'border-t-2 border-[#C41E22] text-[#C41E22] font-bold' : 'text-[#475569] font-semibold' }}">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 7v5l3 3" />
+                        </svg>
+                        <span>Riwayat</span>
                     </a>
                 @endif
                 @if (auth()->user()->isTeknisi())
