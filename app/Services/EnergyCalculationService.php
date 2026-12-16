@@ -84,10 +84,13 @@ class EnergyCalculationService
         CarbonInterface $periodStart,
         CarbonInterface $periodEnd,
         ?float $tariffPerKwh = null,
+        ?float $nominalPowerOverride = null,
     ): array {
-        $nominalPowerWatt = $lamp->nominal_power_watt > 0
-            ? (float) $lamp->nominal_power_watt
-            : $this->defaultNominalPowerWatt();
+        $nominalPowerWatt = $nominalPowerOverride !== null
+            ? max(0.0, $nominalPowerOverride)
+            : ($lamp->nominal_power_watt > 0
+                ? (float) $lamp->nominal_power_watt
+                : $this->defaultNominalPowerWatt());
         $tariff = $tariffPerKwh ?? $this->tariffPerKwh();
         $readings = $this->loadChronologicalReadings($lamp, $periodStart, $periodEnd);
 
@@ -576,6 +579,135 @@ class EnergyCalculationService
             ->groupBy('lamp_id');
 
         return $historiesByLamp->union($fallbackByLamp);
+    }
+
+    /**
+     * Recalculate and update an existing EnergyRecap record without creating duplicates (KAN-86 / KF-13).
+     */
+    public function updateExistingRecap(
+        EnergyRecap $recap,
+        bool $recalculateFromSensors = true,
+        ?float $nominalPowerWatt = null,
+        ?float $baselineEnergyKwhOverride = null,
+        ?float $tariffPerKwh = null,
+        ?string $calculationNotes = null,
+    ): EnergyRecap {
+        $tariff = $tariffPerKwh ?? (float) $recap->tariff_per_kwh;
+        $calculatedAt = now();
+
+        /** @var EnergyRecap $updatedRecap */
+        $updatedRecap = DB::transaction(function () use (
+            $recap,
+            $recalculateFromSensors,
+            $nominalPowerWatt,
+            $baselineEnergyKwhOverride,
+            $tariff,
+            $calculationNotes,
+            $calculatedAt,
+        ): EnergyRecap {
+            if ($recalculateFromSensors) {
+                $periodStart = $recap->period_start->copy();
+                $periodEnd = $recap->period_end->copy();
+
+                if ($recap->lamp_id !== null && $recap->lamp !== null) {
+                    $metrics = $this->calculateLampPeriodEnergy(
+                        $recap->lamp,
+                        $periodStart,
+                        $periodEnd,
+                        $tariff,
+                        $nominalPowerWatt,
+                    );
+                } else {
+                    $lamps = Lamp::query()->orderBy('id')->get();
+                    $totalOperatingSeconds = 0;
+                    $totalReadingCount = 0;
+                    $totalNominalPowerWatt = 0.0;
+                    $totalActualWh = 0.0;
+                    $totalBaselineWh = 0.0;
+
+                    foreach ($lamps as $lampItem) {
+                        $lampMetrics = $this->calculateLampPeriodEnergy(
+                            $lampItem,
+                            $periodStart,
+                            $periodEnd,
+                            $tariff,
+                            $nominalPowerWatt,
+                        );
+                        $totalOperatingSeconds += $lampMetrics['operating_seconds'];
+                        $totalReadingCount += $lampMetrics['reading_count'];
+                        $totalNominalPowerWatt += $lampMetrics['nominal_power_watt'];
+                        $totalActualWh += $lampMetrics['actual_energy_wh'];
+                        $totalBaselineWh += $lampMetrics['baseline_energy_wh'];
+                    }
+
+                    $metrics = $this->buildMetricsPayload(
+                        $totalOperatingSeconds,
+                        $totalReadingCount,
+                        $totalNominalPowerWatt,
+                        $totalActualWh,
+                        $totalBaselineWh,
+                        $tariff,
+                    );
+                }
+
+                if ($baselineEnergyKwhOverride !== null) {
+                    $metrics = $this->buildMetricsPayload(
+                        $metrics['operating_seconds'],
+                        $metrics['reading_count'],
+                        $metrics['nominal_power_watt'],
+                        $metrics['actual_energy_wh'],
+                        $baselineEnergyKwhOverride * 1000,
+                        $tariff,
+                    );
+                }
+            } else {
+                $effectiveNominalWatt = $nominalPowerWatt ?? (float) $recap->nominal_power_watt;
+                $operatingSeconds = (int) round((float) $recap->operating_hours * 3600);
+                $actualEnergyWh = (float) $recap->actual_energy_wh;
+                $baselineEnergyWh = $baselineEnergyKwhOverride !== null
+                    ? $baselineEnergyKwhOverride * 1000
+                    : ($nominalPowerWatt !== null && (float) $recap->operating_hours > 0
+                        ? $effectiveNominalWatt * (float) $recap->operating_hours
+                        : (float) $recap->baseline_energy_wh);
+
+                $metrics = $this->buildMetricsPayload(
+                    $operatingSeconds,
+                    (int) $recap->reading_count,
+                    $effectiveNominalWatt,
+                    $actualEnergyWh,
+                    $baselineEnergyWh,
+                    $tariff,
+                );
+            }
+
+            $notes = $calculationNotes !== null && trim($calculationNotes) !== ''
+                ? trim($calculationNotes)
+                : (string) ($recap->calculation_notes ?? 'Diperbarui ulang melalui modul rekapitulasi energi (KAN-86).');
+
+            $recap->update([
+                'operating_minutes' => $metrics['operating_minutes'],
+                'operating_hours' => $metrics['operating_hours'],
+                'reading_count' => $metrics['reading_count'],
+                'nominal_power_watt' => $metrics['nominal_power_watt'],
+                'actual_energy_wh' => $metrics['actual_energy_wh'],
+                'actual_energy_kwh' => $metrics['actual_energy_kwh'],
+                'baseline_energy_wh' => $metrics['baseline_energy_wh'],
+                'baseline_energy_kwh' => $metrics['baseline_energy_kwh'],
+                'saved_energy_wh' => $metrics['saved_energy_wh'],
+                'saved_energy_kwh' => $metrics['saved_energy_kwh'],
+                'saving_percentage' => $metrics['saving_percentage'],
+                'tariff_per_kwh' => $metrics['tariff_per_kwh'],
+                'estimated_cost_actual_idr' => $metrics['estimated_cost_actual_idr'],
+                'estimated_cost_baseline_idr' => $metrics['estimated_cost_baseline_idr'],
+                'estimated_cost_savings_idr' => $metrics['estimated_cost_savings_idr'],
+                'calculation_notes' => $notes,
+                'calculated_at' => $calculatedAt,
+            ]);
+
+            return $recap->refresh();
+        });
+
+        return $updatedRecap->load('lamp');
     }
 
     /**
