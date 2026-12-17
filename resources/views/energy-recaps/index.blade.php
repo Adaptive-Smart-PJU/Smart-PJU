@@ -247,7 +247,7 @@
         <div class="flex flex-col gap-2 border-b border-[#E2E8F0] pb-4 md:flex-row md:items-end md:justify-between">
             <div>
                 <span class="inline-block bg-[#0B192C] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white mb-1.5">
-                    KAN-56 / KAN-86 • REKAPITULASI TERSIMPAN
+                    KAN-56 / KAN-86 / KAN-87 • REKAPITULASI TERSIMPAN
                 </span>
                 <h2 class="text-base sm:text-lg font-extrabold text-[#0B192C]">Catatan Rekapitulasi Periodik &amp; Pembaruan Baseline</h2>
                 <p class="text-xs text-[#475569]">
@@ -310,7 +310,7 @@
                             <th class="px-4 py-3.5">Aktual vs Baseline</th>
                             <th class="px-4 py-3.5">Penghematan</th>
                             <th class="px-4 py-3.5">Tarif &amp; Dihitung</th>
-                            <th class="px-4 py-3.5 text-right">Aksi (KAN-86)</th>
+                            <th class="px-4 py-3.5 text-right">Aksi (KAN-86 / KAN-87)</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#E2E8F0]">
@@ -358,23 +358,42 @@
                                     <div class="mt-0.5 text-[11px]">{{ $recap->calculated_at?->format('d/m/Y H:i') ?? '-' }}</div>
                                 </td>
                                 <td class="px-4 py-3.5 text-right">
-                                    <button
-                                        type="button"
-                                        id="btn-recalculate-recap-{{ $recap->id }}"
-                                        onclick="openUpdateRecapModal({{ Js::from([
-                                            'id' => $recap->id,
-                                            'action' => route('energy-recaps.update', $recap),
-                                            'scope_key' => $recap->scope_key,
-                                            'period_label' => $recap->period_type->label() . ' (' . ($recap->period_start?->format('d/m/Y') ?? '-') . ')',
-                                            'nominal_power_watt' => $recap->nominal_power_watt,
-                                            'baseline_energy_kwh' => $recap->baseline_energy_kwh,
-                                            'tariff_per_kwh' => $recap->tariff_per_kwh,
-                                            'calculation_notes' => $recap->calculation_notes,
-                                        ]) }})"
-                                        class="inline-flex items-center whitespace-nowrap border-[1.5px] border-[#0B192C] bg-[#FBBF24] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0B192C] hover:bg-[#0B192C] hover:text-white transition cursor-pointer"
-                                    >
-                                        Hitung Ulang / Perbarui
-                                    </button>
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <button
+                                            type="button"
+                                            id="btn-recalculate-recap-{{ $recap->id }}"
+                                            onclick="openUpdateRecapModal({{ Js::from([
+                                                'id' => $recap->id,
+                                                'action' => route('energy-recaps.update', $recap),
+                                                'scope_key' => $recap->scope_key,
+                                                'period_label' => $recap->period_type->label() . ' (' . ($recap->period_start?->format('d/m/Y') ?? '-') . ')',
+                                                'nominal_power_watt' => $recap->nominal_power_watt,
+                                                'baseline_energy_kwh' => $recap->baseline_energy_kwh,
+                                                'tariff_per_kwh' => $recap->tariff_per_kwh,
+                                                'calculation_notes' => $recap->calculation_notes,
+                                            ]) }})"
+                                            class="inline-flex items-center whitespace-nowrap border-[1.5px] border-[#0B192C] bg-[#FBBF24] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0B192C] hover:bg-[#0B192C] hover:text-white transition cursor-pointer"
+                                        >
+                                            Hitung Ulang / Perbarui
+                                        </button>
+
+                                        <form
+                                            method="POST"
+                                            action="{{ route('energy-recaps.destroy', $recap) }}"
+                                            onsubmit="return confirm('Hapus data rekapitulasi energi #{{ $recap->id }} ({{ $recap->scope_key }})? Tindakan ini tidak dapat dibatalkan.');"
+                                            class="inline"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+                                            <button
+                                                type="submit"
+                                                id="btn-delete-energy-recap-{{ $recap->id }}"
+                                                class="inline-flex items-center whitespace-nowrap border-[1.5px] border-[#C41E22] bg-[#FEF2F2] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#C41E22] hover:bg-[#C41E22] hover:text-white transition cursor-pointer"
+                                            >
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty

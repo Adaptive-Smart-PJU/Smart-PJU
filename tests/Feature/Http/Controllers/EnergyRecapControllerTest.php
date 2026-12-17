@@ -178,4 +178,53 @@ class EnergyRecapControllerTest extends TestCase
         $this->get(route('energy-recaps.index'))->assertRedirect(route('login'));
         $this->actingAs($teknisi)->get(route('energy-recaps.index'))->assertForbidden();
     }
+
+    public function test_pengelola_can_delete_invalid_or_duplicate_energy_recap_via_json_and_web(): void
+    {
+        $pengelola = User::factory()->pengelola()->create();
+        $recapJson = EnergyRecap::factory()->create();
+        $recapWeb = EnergyRecap::factory()->create();
+
+        $this->actingAs($pengelola)
+            ->deleteJson(route('energy-recaps.destroy', $recapJson))
+            ->assertOk()
+            ->assertJsonPath('deleted_id', $recapJson->id);
+
+        $this->assertDatabaseMissing('energy_recaps', ['id' => $recapJson->id]);
+
+        $this->actingAs($pengelola)
+            ->delete(route('energy-recaps.destroy', $recapWeb))
+            ->assertRedirect(route('energy-recaps.index'))
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseMissing('energy_recaps', ['id' => $recapWeb->id]);
+    }
+
+    public function test_teknisi_and_guest_cannot_delete_energy_recap(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $recap = EnergyRecap::factory()->create();
+
+        $this->actingAs($teknisi)
+            ->deleteJson(route('energy-recaps.destroy', $recap))
+            ->assertForbidden();
+
+        $this->deleteJson(route('energy-recaps.destroy', $recap))
+            ->assertUnauthorized();
+
+        $this->assertDatabaseHas('energy_recaps', ['id' => $recap->id]);
+    }
+
+    public function test_pengelola_views_energy_recaps_table_with_delete_confirmation_button(): void
+    {
+        $pengelola = User::factory()->pengelola()->create();
+        $recap = EnergyRecap::factory()->create();
+
+        $this->actingAs($pengelola)
+            ->get(route('energy-recaps.index'))
+            ->assertOk()
+            ->assertSee('KAN-87')
+            ->assertSee(route('energy-recaps.destroy', $recap))
+            ->assertSee('return confirm(');
+    }
 }

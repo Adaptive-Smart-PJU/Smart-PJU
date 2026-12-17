@@ -46,7 +46,7 @@ class EnergyRecapController extends Controller
     }
 
     /**
-     * Display energy recap dashboard page or list persisted periodic energy recaps as JSON (KAN-56 / KAN-57 / KAN-86 / KF-13).
+     * Display energy recap dashboard page or list persisted periodic energy recaps as JSON (KAN-56 / KAN-57 / KAN-86 / KAN-87 / KF-13).
      */
     public function index(Request $request): View|JsonResponse
     {
@@ -158,5 +158,29 @@ class EnergyRecapController extends Controller
         return redirect()
             ->route('energy-recaps.index')
             ->with('status', $statusMessage);
+    }
+
+    /**
+     * Delete invalid, corrupt, or duplicate periodic energy recap record (KAN-87).
+     */
+    public function destroy(Request $request, EnergyRecap $energyRecap): RedirectResponse|JsonResponse
+    {
+        if (! $request->user()?->isPengelola()) {
+            abort(403, 'Akses ditolak untuk peran Anda.');
+        }
+
+        $recapId = $energyRecap->id;
+        $scopeKey = $energyRecap->scope_key;
+        $energyRecap->delete();
+
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json([
+                'message' => "Data rekapitulasi energi #{$recapId} ({$scopeKey}) berhasil dihapus.",
+                'deleted_id' => $recapId,
+            ]);
+        }
+
+        return redirect()->route('energy-recaps.index')
+            ->with('status', "Data rekapitulasi energi #{$recapId} ({$scopeKey}) berhasil dihapus.");
     }
 }
