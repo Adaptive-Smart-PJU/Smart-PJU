@@ -50,8 +50,8 @@
                             <a href="{{ route('operational-history.index') }}" class="px-3 py-2 text-xs font-bold tracking-wide transition {{ request()->routeIs('operational-history.*') ? 'border-b-2 border-[#C41E22] text-[#0B192C]' : 'text-[#475569] hover:text-[#0B192C]' }}">
                                 Riwayat Operasional
                             </a>
-                            <a href="{{ route('energy-recaps.index') }}" class="px-3 py-2 text-xs font-bold tracking-wide transition {{ request()->routeIs('energy-recaps.*') ? 'border-b-2 border-[#C41E22] text-[#0B192C]' : 'text-[#475569] hover:text-[#0B192C]' }}">
-                                Rekap Energi
+                            <a id="nav-energy-recaps-link" href="{{ route('energy-recaps.index') }}" class="px-3 py-2 text-xs font-bold tracking-wide transition {{ request()->routeIs('energy-recaps.*') ? 'border-b-2 border-[#C41E22] text-[#0B192C]' : 'text-[#475569] hover:text-[#0B192C]' }}">
+                                Rekapitulasi Energi
                             </a>
                         @endif
                         @if (auth()->user()->isTeknisi())
@@ -191,9 +191,12 @@
                     </a>
                     <a href="{{ route('energy-recaps.index') }}" class="flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 font-mono text-[10px] uppercase tracking-wider transition {{ request()->routeIs('energy-recaps.*') ? 'border-t-2 border-[#C41E22] text-[#C41E22] font-bold' : 'text-[#475569] font-semibold' }}">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                            <path d="M3 3v18h18" />
+                            <path d="M7 16v-5" />
+                            <path d="M12 16V8" />
+                            <path d="M17 16v-9" />
                         </svg>
-                        <span>Rekap</span>
+                        <span>Energi</span>
                     </a>
                 @endif
                 @if (auth()->user()->isTeknisi())

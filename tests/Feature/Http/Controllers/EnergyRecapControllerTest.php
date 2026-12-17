@@ -146,6 +146,39 @@ class EnergyRecapControllerTest extends TestCase
         ]);
     }
 
+    public function test_pengelola_can_view_energy_recap_dashboard_page_and_navigation_link(): void
+    {
+        $pengelola = User::factory()->pengelola()->create();
+        Lamp::factory()->create([
+            'lamp_code' => 'PJU-VIEW-01',
+            'name' => 'Tiang Uji Energi',
+        ]);
+
+        $dashboardResponse = $this->actingAs($pengelola)->get(route('dashboard'));
+        $dashboardResponse->assertOk()
+            ->assertSee('Rekapitulasi Energi')
+            ->assertSee(route('energy-recaps.index'), false);
+
+        $pageResponse = $this->actingAs($pengelola)->get(route('energy-recaps.index'));
+        $pageResponse->assertOk()
+            ->assertSee('Laporan Rekapitulasi &amp; Penghematan Energi', false)
+            ->assertSee('Mode Selalu Terang')
+            ->assertSee('Mode Adaptif (Aktual)')
+            ->assertSee('Estimasi Penghematan')
+            ->assertSee('Efisiensi Energi')
+            ->assertSee('energy-recap-chart')
+            ->assertSee('PJU-VIEW-01')
+            ->assertSee('/api/energy-recap');
+    }
+
+    public function test_teknisi_cannot_view_energy_recap_page_and_guest_redirects_to_login(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+
+        $this->get(route('energy-recaps.index'))->assertRedirect(route('login'));
+        $this->actingAs($teknisi)->get(route('energy-recaps.index'))->assertForbidden();
+    }
+
     public function test_pengelola_can_delete_invalid_or_duplicate_energy_recap_via_json_and_web(): void
     {
         $pengelola = User::factory()->pengelola()->create();
