@@ -80,6 +80,7 @@ return [
 
     'fault_detection' => [
         'min_normal_current_ampere' => (float) env('FAULT_MIN_NORMAL_CURRENT_AMPERE', 0.05),
+        'min_normal_lamp_lux' => (float) env('FAULT_MIN_NORMAL_LAMP_LUX', 5.0),
     ],
 
     /*

@@ -27,6 +27,7 @@ class StoreTelemetryRequest extends FormRequest
             'lamp_id' => ['required_without:controller_device_id', 'nullable', 'integer', 'exists:lamps,id'],
             'gateway_id' => ['nullable', 'string', 'max:100'],
             'lux_value' => ['required', 'numeric', 'min:0'],
+            'lamp_lux_value' => ['nullable', 'numeric', 'min:0'],
             'activity_detected' => ['required', 'boolean'],
             'voltage_volt' => ['required', 'numeric', 'min:0'],
             'current_ampere' => ['required', 'numeric', 'min:0'],

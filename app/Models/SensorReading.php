@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'lamp_id',
     'gateway_id',
     'lux_value',
+    'lamp_lux_value',
     'activity_detected',
     'voltage_volt',
     'current_ampere',
@@ -38,6 +39,7 @@ class SensorReading extends Model
     {
         return [
             'lux_value' => 'float',
+            'lamp_lux_value' => 'float',
             'activity_detected' => 'boolean',
             'voltage_volt' => 'float',
             'current_ampere' => 'float',

@@ -34,6 +34,7 @@ class LampResource extends JsonResource
             'intensity_percent' => $this->intensity_percent,
             'connectivity_status' => $this->connectivity_status,
             'lux_value' => $this->lux_value,
+            'lamp_lux_value' => $this->lamp_lux_value,
             'activity_detected' => $this->activity_detected,
             'voltage_volt' => $this->voltage_volt,
             'current_ampere' => $this->current_ampere,

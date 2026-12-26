@@ -25,6 +25,7 @@ class SensorReadingResource extends JsonResource
             'lamp_id' => $this->lamp_id,
             'gateway_id' => $this->gateway_id,
             'lux_value' => $this->lux_value,
+            'lamp_lux_value' => $this->lamp_lux_value,
             'activity_detected' => $this->activity_detected,
             'voltage_volt' => $this->voltage_volt,
             'current_ampere' => $this->current_ampere,

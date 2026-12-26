@@ -78,6 +78,10 @@ class SmartLightingService
         $lamp->loadMissing('operationParameter');
 
         $luxValue = (float) ($payload['lux_value'] ?? $lamp->lux_value);
+        $hasLampLux = array_key_exists('lamp_lux_value', $payload)
+            && $payload['lamp_lux_value'] !== null
+            && $payload['lamp_lux_value'] !== '';
+        $lampLuxValue = $hasLampLux ? (float) $payload['lamp_lux_value'] : null;
         $activityDetected = (bool) ($payload['activity_detected'] ?? false);
         $voltageVolt = (float) ($payload['voltage_volt'] ?? 220.0);
         $currentAmpere = (float) ($payload['current_ampere'] ?? 0.45);
@@ -101,7 +105,7 @@ class SmartLightingService
 
         $recordedAt = now();
 
-        $lamp->update([
+        $lampUpdate = [
             'lux_value' => $luxValue,
             'activity_detected' => $activityDetected,
             'voltage_volt' => $voltageVolt,
@@ -111,12 +115,19 @@ class SmartLightingService
             'intensity_percent' => $intensityPercent,
             'connectivity_status' => 'ONLINE',
             'last_seen_at' => $recordedAt,
-        ]);
+        ];
+
+        if (array_key_exists('lamp_lux_value', $payload)) {
+            $lampUpdate['lamp_lux_value'] = $lampLuxValue;
+        }
+
+        $lamp->update($lampUpdate);
 
         $reading = SensorReading::create([
             'lamp_id' => $lamp->id,
             'gateway_id' => (string) ($payload['gateway_id'] ?? 'GW-TELU-01'),
             'lux_value' => $luxValue,
+            'lamp_lux_value' => $lampLuxValue,
             'activity_detected' => $activityDetected,
             'voltage_volt' => $voltageVolt,
             'current_ampere' => $currentAmpere,
