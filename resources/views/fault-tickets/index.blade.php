@@ -2,62 +2,58 @@
 
 @section('content')
 <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-3 border-b-[1.5px] border-[#0B192C] pb-5 md:flex-row md:items-end md:justify-between">
+    <div class="flex flex-col gap-3 border-b pb-5 md:flex-row md:items-end md:justify-between" style="border-color: var(--color-border);">
         <div>
-            <div class="pju-eyebrow-pill mb-2">
-                KAN-52 / KAN-53 • KF-12 TIKET GANGGUAN &amp; PROGRES PENANGANAN
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B192C]">Daftar Tiket Gangguan &amp; Progres Penanganan</h1>
-            <p class="mt-1 text-sm text-[#475569]">Pantau status tiket gangguan, ringkasan catatan penanganan terbaru, dan detail perbaikan setiap lampu PJU</p>
+            <span class="ds-badge ds-badge-warning mb-2">KAN-52 / KAN-53 · Tiket Gangguan</span>
+            <h1 class="ds-headline-lg">Daftar tiket gangguan &amp; progres</h1>
+            <p class="mt-1 ds-body-md ds-muted">Pantau status tiket gangguan, ringkasan catatan penanganan terbaru, dan detail perbaikan.</p>
         </div>
-        <div class="flex items-center gap-2">
-            <a href="{{ route('fault-notifications.index') }}" class="inline-flex items-center gap-1 whitespace-nowrap border-[1.5px] border-[#0B192C] bg-white px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#0B192C] hover:bg-[#0B192C] hover:text-white transition">
-                Lihat Notifikasi Masuk &rarr;
-            </a>
-        </div>
+        <a href="{{ route('fault-notifications.index') }}" class="ds-btn-secondary">
+            Lihat notifikasi masuk
+        </a>
     </div>
 
-    <!-- Ringkasan Status Tiket -->
-    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <div class="border-[1.5px] border-[#0B192C] border-t-4 border-t-[#0B192C] bg-white p-3.5 sm:p-5">
-            <span class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#475569]">Total Tiket</span>
-            <div id="ticket-stat-total" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#0B192C]">{{ $summary['total'] ?? $tickets->count() }}</div>
-            <div class="mt-1 text-[11px] sm:text-xs text-[#475569]">{{ $summary['unresolved'] ?? 0 }} aktif ditangani</div>
+    <!-- Ringkasan Status Tiket (Max 1 highlight card) -->
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div class="ds-stat flex flex-col gap-1.5">
+            <span class="ds-label-sm ds-muted">Total tiket</span>
+            <div id="ticket-stat-total" class="ds-metric-lg">{{ $summary['total'] ?? $tickets->count() }}</div>
+            <div class="ds-label-sm ds-muted ds-tnum">{{ $summary['unresolved'] ?? 0 }} aktif ditangani</div>
         </div>
-        <div class="border-[1.5px] border-[#0B192C] border-t-4 border-t-[#C41E22] bg-white p-3.5 sm:p-5">
-            <span class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#C41E22]">Open</span>
-            <div id="ticket-stat-open" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#C41E22]">{{ $summary['open'] ?? 0 }}</div>
-            <div class="mt-1 text-[11px] sm:text-xs text-[#475569]">Menunggu pemeriksaan</div>
+        <div class="ds-stat-highlight flex flex-col gap-1.5">
+            <span class="ds-label-sm" style="color: rgba(255,255,255,0.85);">Open</span>
+            <div id="ticket-stat-open" class="ds-metric-lg" style="color: var(--color-on-accent);">{{ $summary['open'] ?? 0 }}</div>
+            <div class="ds-label-sm" style="color: rgba(255,255,255,0.85);">Menunggu pemeriksaan</div>
         </div>
-        <div class="border-[1.5px] border-[#0B192C] border-t-4 border-t-[#FBBF24] bg-white p-3.5 sm:p-5">
-            <span class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#B45309]">In Progress</span>
-            <div id="ticket-stat-in-progress" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#B45309]">{{ $summary['in_progress'] ?? 0 }}</div>
-            <div class="mt-1 text-[11px] sm:text-xs text-[#475569]">Dalam perbaikan</div>
+        <div class="ds-stat flex flex-col gap-1.5">
+            <span class="ds-label-sm" style="color: var(--color-warning);">In Progress</span>
+            <div id="ticket-stat-in-progress" class="ds-metric-lg" style="color: var(--color-warning);">{{ $summary['in_progress'] ?? 0 }}</div>
+            <div class="ds-label-sm ds-muted">Dalam perbaikan</div>
         </div>
-        <div class="border-[1.5px] border-[#0B192C] border-t-4 border-t-[#059669] bg-white p-3.5 sm:p-5">
-            <span class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#059669]">Resolved</span>
-            <div id="ticket-stat-resolved" class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#059669]">{{ $summary['resolved'] ?? 0 }}</div>
-            <div class="mt-1 text-[11px] sm:text-xs text-[#475569]">Penanganan selesai</div>
+        <div class="ds-stat flex flex-col gap-1.5">
+            <span class="ds-label-sm" style="color: var(--color-success);">Resolved</span>
+            <div id="ticket-stat-resolved" class="ds-metric-lg" style="color: var(--color-success);">{{ $summary['resolved'] ?? 0 }}</div>
+            <div class="ds-label-sm ds-muted">Penanganan selesai</div>
         </div>
     </div>
 
     <!-- Filter Tiket Gangguan -->
-    <form method="GET" action="{{ route('fault-tickets.index') }}" class="border-[1.5px] border-[#0B192C] bg-[#F8FAFC] p-3.5 sm:p-4">
-        <div class="grid grid-cols-2 gap-3 md:grid-cols-6">
-            <div class="col-span-2">
-                <label for="filter-ticket-search" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Cari Kode Tiket / Lampu / Lokasi</label>
+    <form method="GET" action="{{ route('fault-tickets.index') }}" class="ds-card-muted">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+            <div class="lg:col-span-2">
+                <label for="filter-ticket-search" class="ds-label">Cari kode tiket / lampu / lokasi</label>
                 <input
                     id="filter-ticket-search"
                     type="text"
                     name="search"
                     value="{{ $filters['search'] ?? '' }}"
                     placeholder="Contoh: TKT-202612 atau PJU-TELU-001"
-                    class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B192C] placeholder-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+                    class="ds-input"
                 >
             </div>
             <div>
-                <label for="filter-ticket-status" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Status Tiket</label>
-                <select id="filter-ticket-status" name="status" class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none">
+                <label for="filter-ticket-status" class="ds-label">Status tiket</label>
+                <select id="filter-ticket-status" name="status" class="ds-select">
                     <option value="">Semua Status</option>
                     @foreach ($ticketStatuses as $ticketStatus)
                         <option value="{{ $ticketStatus->value }}" @selected(($filters['status'] ?? '') === $ticketStatus->value)>{{ $ticketStatus->label() }}</option>
@@ -65,8 +61,8 @@
                 </select>
             </div>
             <div>
-                <label for="filter-ticket-severity" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Prioritas</label>
-                <select id="filter-ticket-severity" name="severity" class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none">
+                <label for="filter-ticket-severity" class="ds-label">Prioritas</label>
+                <select id="filter-ticket-severity" name="severity" class="ds-select">
                     <option value="">Semua Prioritas</option>
                     @foreach (['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as $severity)
                         <option value="{{ $severity }}" @selected(($filters['severity'] ?? '') === $severity)>{{ $severity }}</option>
@@ -74,31 +70,27 @@
                 </select>
             </div>
             <div>
-                <label for="filter-ticket-fault-type" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Jenis Gangguan</label>
-                <select id="filter-ticket-fault-type" name="fault_type" class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none">
+                <label for="filter-ticket-fault-type" class="ds-label">Jenis gangguan</label>
+                <select id="filter-ticket-fault-type" name="fault_type" class="ds-select">
                     <option value="">Semua Jenis</option>
                     @foreach ($faultTypes as $faultType)
                         <option value="{{ $faultType->value }}" @selected(($filters['fault_type'] ?? '') === $faultType->value)>{{ $faultType->label() }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="col-span-2 md:col-span-1 flex items-end gap-2">
-                <button type="submit" id="btn-filter-tickets" class="flex-1 bg-[#C41E22] px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#A3161A] transition cursor-pointer">
-                    Terapkan
-                </button>
-                <a href="{{ route('fault-tickets.index') }}" class="inline-flex items-center gap-1 whitespace-nowrap border-[1.5px] border-[#0B192C] bg-white px-3 py-2 font-mono text-xs font-bold uppercase text-[#0B192C] hover:bg-[#F1F5F9]">
-                    Reset
-                </a>
+            <div class="flex items-end gap-2">
+                <button type="submit" id="btn-filter-tickets" class="ds-btn-primary flex-1">Terapkan</button>
+                <a href="{{ route('fault-tickets.index') }}" class="ds-btn-secondary">Reset</a>
             </div>
         </div>
     </form>
 
     @php
         $severityColors = [
-            'CRITICAL' => 'bg-[#C41E22] text-white border-[#C41E22]',
-            'HIGH' => 'bg-[#FEF2F2] text-[#C41E22] border-[#C41E22]',
-            'MEDIUM' => 'bg-[#FEF3C7] text-[#B45309] border-[#F59E0B]',
-            'LOW' => 'bg-[#F1F5F9] text-[#475569] border-[#94A3B8]',
+            'CRITICAL' => 'ds-badge-danger',
+            'HIGH' => 'ds-badge-danger',
+            'MEDIUM' => 'ds-badge-warning',
+            'LOW' => 'ds-badge-neutral',
         ];
     @endphp
 
@@ -110,125 +102,121 @@
                 $latestFollowUp = $ticket->latestFollowUp;
                 $followUpCount = (int) ($ticket->follow_ups_count ?? 0);
             @endphp
-            <div class="border-[1.5px] border-[#0B192C] bg-white p-4 flex flex-col gap-2.5">
+            <div class="ds-card flex flex-col gap-3">
                 <div class="flex items-start justify-between gap-2">
-                    <span class="font-mono text-sm font-extrabold text-[#0B192C]">{{ $ticket->ticket_code }}</span>
+                    <span class="ds-data-md font-semibold">{{ $ticket->ticket_code }}</span>
                     <div class="flex items-center gap-1.5">
-                        <span class="inline-flex border px-2 py-0.5 font-mono text-[10px] font-bold {{ $severityColors[$ticket->severity] ?? $severityColors['MEDIUM'] }}">
+                        <span class="ds-badge {{ $severityColors[$ticket->severity] ?? 'ds-badge-warning' }}">
                             {{ $ticket->severity }}
                         </span>
                         @if ($ticket->status === \App\Enums\TicketStatus::Resolved)
-                            <span class="inline-flex bg-[#ECFDF5] border border-[#059669] px-2 py-0.5 font-mono text-[10px] font-bold text-[#059669]">Resolved</span>
+                            <span class="ds-badge ds-badge-success"><span class="ds-dot"></span> Resolved</span>
                         @elseif ($ticket->status === \App\Enums\TicketStatus::InProgress)
-                            <span class="inline-flex bg-[#FEF3C7] border border-[#F59E0B] px-2 py-0.5 font-mono text-[10px] font-bold text-[#B45309]">In Progress</span>
+                            <span class="ds-badge ds-badge-warning"><span class="ds-dot"></span> In Progress</span>
                         @else
-                            <span class="inline-flex bg-[#EFF6FF] border border-[#0B192C] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0B192C]">Open</span>
+                            <span class="ds-badge ds-badge-info"><span class="ds-dot"></span> Open</span>
                         @endif
                     </div>
                 </div>
 
                 <div>
-                    <div class="font-mono text-xs font-bold text-[#0B192C]">{{ $ticket->lamp?->lamp_code ?? '-' }}</div>
-                    <div class="text-xs font-bold text-[#0B192C] mt-0.5">{{ $faultTypeEnum?->label() ?? $ticket->fault_type }}</div>
-                    <div class="text-xs text-[#475569]">{{ $ticket->title }}</div>
-                    <div class="text-[11px] text-[#64748B] mt-0.5">{{ $ticket->lamp?->location ?? '-' }}</div>
+                    <div class="ds-data-md">{{ $ticket->lamp?->lamp_code ?? '-' }}</div>
+                    <div class="ds-label-md mt-0.5">{{ $faultTypeEnum?->label() ?? $ticket->fault_type }}</div>
+                    <div class="ds-body-md ds-muted">{{ $ticket->title }}</div>
+                    <div class="ds-label-sm ds-muted mt-0.5">{{ $ticket->lamp?->location ?? '-' }}</div>
                 </div>
 
-                <div class="border-y border-[#E2E8F0] py-2 text-xs">
-                    <div class="font-mono font-bold text-[#0B192C]">{{ $followUpCount }} catatan</div>
+                <div class="border-y py-2.5 ds-body-md" style="border-color: var(--color-border);">
+                    <div class="ds-label-sm font-semibold ds-tnum">{{ $followUpCount }} catatan</div>
                     @if ($latestFollowUp !== null)
-                        <div class="text-[#475569] mt-0.5 line-clamp-2">{{ $latestFollowUp->inspection_result }}</div>
-                        <div class="font-mono text-[11px] text-[#64748B] mt-0.5">{{ $latestFollowUp->technician?->name ?? 'Teknisi' }} • {{ $latestFollowUp->inspected_at?->format('d/m/Y H:i') }}</div>
+                        <div class="ds-muted mt-0.5 line-clamp-2">{{ $latestFollowUp->inspection_result }}</div>
+                        <div class="ds-label-sm ds-muted ds-tnum mt-0.5">{{ $latestFollowUp->technician?->name ?? 'Teknisi' }} · {{ $latestFollowUp->inspected_at?->format('d/m/Y H:i') }}</div>
                     @else
-                        <div class="text-[#94A3B8] mt-0.5">Belum ada catatan</div>
+                        <div class="ds-muted mt-0.5">Belum ada catatan</div>
                     @endif
                 </div>
 
-                <div class="font-mono text-[11px] text-[#64748B]">Terdeteksi: {{ $ticket->detected_at?->format('d/m/Y H:i') ?? '-' }}</div>
-                <a href="{{ route('fault-tickets.show', $ticket) }}" id="mobile-btn-view-ticket-{{ $ticket->id }}" class="inline-flex w-full items-center justify-center gap-1 border-[1.5px] border-[#0B192C] bg-white px-3 py-2 font-mono text-xs font-bold text-[#0B192C]">
-                    Detail &amp; Tindak Lanjut &rarr;
+                <div class="ds-label-sm ds-muted ds-tnum">Terdeteksi: {{ $ticket->detected_at?->format('d/m/Y H:i') ?? '-' }}</div>
+                <a href="{{ route('fault-tickets.show', $ticket) }}" id="mobile-btn-view-ticket-{{ $ticket->id }}" class="ds-btn-secondary w-full">
+                    Detail &amp; tindak lanjut
                 </a>
             </div>
         @empty
-            <div class="border-[1.5px] border-[#0B192C] bg-white p-6 text-center text-sm text-[#64748B]">Tidak ada tiket gangguan yang sesuai dengan filter.</div>
+            <div class="ds-card text-center ds-body-md ds-muted">Tidak ada tiket gangguan yang sesuai dengan filter.</div>
         @endforelse
     </div>
 
     <!-- Desktop Table: Daftar Tiket Gangguan -->
-    <div class="hidden md:block overflow-hidden border-[1.5px] border-[#0B192C] bg-white">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="border-b-[1.5px] border-[#0B192C] bg-[#F8FAFC] font-mono text-[11px] uppercase tracking-wider text-[#475569]">
+    <div class="hidden md:block ds-table-wrap">
+        <table class="ds-table">
+            <thead>
+                <tr>
+                    <th>Kode Tiket</th>
+                    <th>Lampu &amp; Lokasi</th>
+                    <th>Jenis Gangguan</th>
+                    <th>Prioritas</th>
+                    <th>Status</th>
+                    <th>Progres Penanganan</th>
+                    <th>Terdeteksi</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($tickets as $ticket)
+                    @php
+                        $faultTypeEnum = \App\Enums\FaultType::tryFrom((string) $ticket->fault_type);
+                        $latestFollowUp = $ticket->latestFollowUp;
+                        $followUpCount = (int) ($ticket->follow_ups_count ?? 0);
+                    @endphp
                     <tr>
-                        <th class="px-4 py-3.5">Kode Tiket</th>
-                        <th class="px-4 py-3.5">Lampu &amp; Lokasi</th>
-                        <th class="px-4 py-3.5">Jenis Gangguan</th>
-                        <th class="px-4 py-3.5">Prioritas</th>
-                        <th class="px-4 py-3.5">Status</th>
-                        <th class="px-4 py-3.5">Progres Penanganan</th>
-                        <th class="px-4 py-3.5">Terdeteksi</th>
-                        <th class="px-4 py-3.5 text-right">Aksi</th>
+                        <td class="ds-data-md font-semibold whitespace-nowrap">{{ $ticket->ticket_code }}</td>
+                        <td>
+                            <div class="ds-data-md">{{ $ticket->lamp?->lamp_code ?? '-' }}</div>
+                            <div class="ds-label-sm ds-muted">{{ $ticket->lamp?->location ?? '-' }}</div>
+                        </td>
+                        <td>
+                            <div class="ds-label-md">{{ $faultTypeEnum?->label() ?? $ticket->fault_type }}</div>
+                            <div class="ds-label-sm ds-muted line-clamp-1">{{ $ticket->title }}</div>
+                        </td>
+                        <td>
+                            <span class="ds-badge {{ $severityColors[$ticket->severity] ?? 'ds-badge-warning' }}">
+                                {{ $ticket->severity }}
+                            </span>
+                        </td>
+                        <td>
+                            @if ($ticket->status === \App\Enums\TicketStatus::Resolved)
+                                <span class="ds-badge ds-badge-success"><span class="ds-dot"></span> Resolved</span>
+                            @elseif ($ticket->status === \App\Enums\TicketStatus::InProgress)
+                                <span class="ds-badge ds-badge-warning"><span class="ds-dot"></span> In Progress</span>
+                            @else
+                                <span class="ds-badge ds-badge-info"><span class="ds-dot"></span> Open</span>
+                            @endif
+                        </td>
+                        <td>
+                            <div class="ds-label-sm font-semibold ds-tnum">{{ $followUpCount }} catatan</div>
+                            @if ($latestFollowUp !== null)
+                                <div class="ds-label-sm ds-muted line-clamp-1">{{ $latestFollowUp->inspection_result }}</div>
+                                <div class="ds-label-sm ds-muted ds-tnum">{{ $latestFollowUp->technician?->name ?? 'Teknisi' }} · {{ $latestFollowUp->inspected_at?->format('d/m/Y H:i') }}</div>
+                            @else
+                                <div class="ds-label-sm ds-muted">Belum ada catatan</div>
+                            @endif
+                        </td>
+                        <td class="ds-label-sm ds-muted ds-tnum whitespace-nowrap">
+                            {{ $ticket->detected_at?->format('d/m/Y H:i') ?? '-' }}
+                        </td>
+                        <td class="text-right whitespace-nowrap">
+                            <a href="{{ route('fault-tickets.show', $ticket) }}" id="btn-view-ticket-{{ $ticket->id }}" class="ds-btn-secondary ds-btn-sm">
+                                Detail &amp; tindak lanjut
+                            </a>
+                        </td>
                     </tr>
-                </thead>
-                <tbody class="divide-y divide-[#E2E8F0]">
-                    @forelse ($tickets as $ticket)
-                        @php
-                            $faultTypeEnum = \App\Enums\FaultType::tryFrom((string) $ticket->fault_type);
-                            $latestFollowUp = $ticket->latestFollowUp;
-                            $followUpCount = (int) ($ticket->follow_ups_count ?? 0);
-                        @endphp
-                        <tr class="hover:bg-[#F8FAFC]">
-                            <td class="px-4 py-3.5 align-top font-mono font-bold text-[#0B192C] whitespace-nowrap">{{ $ticket->ticket_code }}</td>
-                            <td class="px-4 py-3.5 align-top">
-                                <div class="font-mono font-bold text-[#0B192C]">{{ $ticket->lamp?->lamp_code ?? '-' }}</div>
-                                <div class="text-xs text-[#64748B]">{{ $ticket->lamp?->location ?? '-' }}</div>
-                            </td>
-                            <td class="px-4 py-3.5 align-top">
-                                <div class="font-bold text-[#0B192C] text-xs">{{ $faultTypeEnum?->label() ?? $ticket->fault_type }}</div>
-                                <div class="text-xs text-[#475569] mt-0.5 line-clamp-1">{{ $ticket->title }}</div>
-                            </td>
-                            <td class="px-4 py-3.5 align-top">
-                                <span class="inline-flex border px-2 py-0.5 font-mono text-[11px] font-bold {{ $severityColors[$ticket->severity] ?? $severityColors['MEDIUM'] }}">
-                                    {{ $ticket->severity }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3.5 align-top">
-                                @if ($ticket->status === \App\Enums\TicketStatus::Resolved)
-                                    <span class="inline-flex bg-[#ECFDF5] border border-[#059669] px-2 py-0.5 font-mono text-[11px] font-bold text-[#059669]">Resolved</span>
-                                @elseif ($ticket->status === \App\Enums\TicketStatus::InProgress)
-                                    <span class="inline-flex bg-[#FEF3C7] border border-[#F59E0B] px-2 py-0.5 font-mono text-[11px] font-bold text-[#B45309]">In Progress</span>
-                                @else
-                                    <span class="inline-flex bg-[#EFF6FF] border border-[#0B192C] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0B192C]">Open</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3.5 align-top max-w-xs">
-                                <div class="font-mono text-xs font-bold text-[#0B192C]">{{ $followUpCount }} catatan</div>
-                                @if ($latestFollowUp !== null)
-                                    <div class="text-xs text-[#475569] mt-0.5 line-clamp-2">{{ $latestFollowUp->inspection_result }}</div>
-                                    <div class="font-mono text-[11px] text-[#64748B] mt-0.5">
-                                        {{ $latestFollowUp->technician?->name ?? 'Teknisi' }} • {{ $latestFollowUp->inspected_at?->format('d/m/Y H:i') }}
-                                    </div>
-                                @else
-                                    <div class="text-xs text-[#94A3B8] mt-0.5">Belum ada catatan</div>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3.5 align-top font-mono text-xs text-[#64748B] whitespace-nowrap">
-                                {{ $ticket->detected_at?->format('d/m/Y H:i') ?? '-' }}
-                            </td>
-                            <td class="px-4 py-3.5 align-top text-right whitespace-nowrap">
-                                <a href="{{ route('fault-tickets.show', $ticket) }}" id="btn-view-ticket-{{ $ticket->id }}" class="inline-flex items-center gap-1 whitespace-nowrap border-[1.5px] border-[#0B192C] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#0B192C] hover:bg-[#0B192C] hover:text-white transition">
-                                    Detail &amp; Tindak Lanjut &rarr;
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="px-4 py-8 text-center text-[#64748B]">Tidak ada tiket gangguan yang sesuai dengan filter.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr>
+                        <td colspan="8" class="text-center ds-muted py-8">Tidak ada tiket gangguan yang sesuai dengan filter.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 </div>
 @endsection

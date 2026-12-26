@@ -1,87 +1,51 @@
 @extends('layouts.app', ['title' => 'Rekapitulasi & Penghematan Energi — Smart-PJU'])
 
 @section('content')
-<div class="flex flex-col gap-7">
+<div class="flex flex-col gap-6">
     <!-- Header -->
-    <div class="flex flex-col gap-4 border-b-[1.5px] border-[#0B192C] pb-5 md:flex-row md:items-end md:justify-between">
+    <div class="flex flex-col gap-4 border-b pb-5 md:flex-row md:items-end md:justify-between" style="border-color: var(--color-border);">
         <div>
-            <div class="pju-eyebrow-pill mb-2.5">
-                KAN-56 / KAN-57 / KAN-86 • KF-13 REKAPITULASI KONSUMSI ENERGI
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B192C]">Laporan &amp; Pembaruan Rekapitulasi Energi</h1>
-            <p class="mt-1 text-sm text-[#475569]">
-                Laporan Rekapitulasi &amp; Penghematan Energi: perbandingan estimasi konsumsi Mode Selalu Terang (100%) vs Mode Adaptif aktual serta hitung ulang &amp; penyesuaian baseline
+            <span class="ds-badge ds-badge-warning mb-2">KAN-56 / KAN-57 / KAN-86 · Rekapitulasi Energi</span>
+            <h1 class="ds-headline-lg">Laporan &amp; Pembaruan Rekapitulasi Energi</h1>
+            <p class="mt-1 ds-body-md ds-muted">
+                Laporan Rekapitulasi &amp; Penghematan Energi: perbandingan estimasi konsumsi Mode Selalu Terang (100%) vs Mode Adaptif aktual serta penyesuaian baseline.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
-            <div id="energy-recap-loading" class="hidden items-center gap-2 border-[1.5px] border-[#0B192C] bg-[#FEF3C7] px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#B45309]">
-                <span class="h-2 w-2 rounded-full bg-[#B45309] animate-ping"></span>
+            <div id="energy-recap-loading" class="hidden items-center gap-2 ds-badge ds-badge-warning">
+                <span class="ds-dot"></span>
                 <span>Memuat data...</span>
             </div>
-            <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1 whitespace-nowrap border-[1.5px] border-[#0B192C] bg-white px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0B192C] hover:bg-[#0B192C] hover:text-white transition">
-                &larr; Kembali ke Dashboard
+            <a href="{{ route('dashboard') }}" class="ds-btn-secondary">
+                Kembali ke dashboard
             </a>
         </div>
     </div>
 
-    <!-- =========================================================
-         KAN-57: Analitik Grafik & Kartu Ringkasan Penghematan Energi
-         ========================================================= -->
-    <div class="border-[1.5px] border-[#0B192C] bg-[#F8FAFC] p-4 sm:p-5 flex flex-col gap-4">
+    <!-- Filter Grafik (KAN-57) -->
+    <div class="ds-card-muted flex flex-col gap-4">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div class="flex flex-col gap-1.5">
-                <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C]">Periode Agregasi Grafik (KAN-57)</span>
+            <div class="flex flex-col gap-2">
+                <span class="ds-label-sm ds-muted">Periode agregasi grafik (KAN-57)</span>
                 <div class="inline-flex flex-wrap gap-2" role="group" aria-label="Pilih periode agregasi">
-                    <button
-                        type="button"
-                        data-period="daily"
-                        class="period-btn border-[1.5px] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider transition cursor-pointer border-[#0B192C] bg-[#0B192C] text-white"
-                    >
-                        Harian
-                    </button>
-                    <button
-                        type="button"
-                        data-period="weekly"
-                        class="period-btn border-[1.5px] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider transition cursor-pointer border-[#0B192C] bg-white text-[#0B192C] hover:bg-[#F1F5F9]"
-                    >
-                        Mingguan
-                    </button>
-                    <button
-                        type="button"
-                        data-period="monthly"
-                        class="period-btn border-[1.5px] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider transition cursor-pointer border-[#0B192C] bg-white text-[#0B192C] hover:bg-[#F1F5F9]"
-                    >
-                        Bulanan
-                    </button>
+                    <button type="button" data-period="daily" class="period-btn ds-nav-pill ds-nav-pill-active">Harian</button>
+                    <button type="button" data-period="weekly" class="period-btn ds-nav-pill">Mingguan</button>
+                    <button type="button" data-period="monthly" class="period-btn ds-nav-pill">Bulanan</button>
                 </div>
             </div>
 
             <form id="energy-recap-filter-form" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-end lg:gap-3">
                 <div>
-                    <label for="filter-start-date" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Tanggal Mulai</label>
-                    <input
-                        id="filter-start-date"
-                        type="date"
-                        name="start_date"
-                        class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none"
-                    >
+                    <label for="filter-start-date" class="ds-label">Tanggal mulai</label>
+                    <input id="filter-start-date" type="date" name="start_date" class="ds-input ds-tnum">
                 </div>
                 <div>
-                    <label for="filter-end-date" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Tanggal Akhir</label>
-                    <input
-                        id="filter-end-date"
-                        type="date"
-                        name="end_date"
-                        class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none"
-                    >
+                    <label for="filter-end-date" class="ds-label">Tanggal akhir</label>
+                    <input id="filter-end-date" type="date" name="end_date" class="ds-input ds-tnum">
                 </div>
                 <div>
-                    <label for="filter-lamp-id" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Filter Lampu</label>
-                    <select
-                        id="filter-lamp-id"
-                        name="lamp_id"
-                        class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none"
-                    >
+                    <label for="filter-lamp-id" class="ds-label">Filter lampu</label>
+                    <select id="filter-lamp-id" name="lamp_id" class="ds-select">
                         <option value="">Semua Lampu PJU</option>
                         @foreach ($lamps as $lamp)
                             <option value="{{ $lamp->id }}">{{ $lamp->lamp_code }} — {{ $lamp->name }}</option>
@@ -89,116 +53,91 @@
                     </select>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button
-                        type="submit"
-                        id="btn-apply-energy-filter"
-                        class="bg-[#C41E22] border-[1.5px] border-[#C41E22] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#A3161A] transition cursor-pointer"
-                    >
-                        Terapkan
-                    </button>
-                    <button
-                        type="button"
-                        id="btn-reset-energy-filter"
-                        class="border-[1.5px] border-[#0B192C] bg-white px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#0B192C] hover:bg-[#F1F5F9] transition cursor-pointer"
-                    >
-                        Reset
-                    </button>
+                    <button type="submit" id="btn-apply-energy-filter" class="ds-btn-primary">Terapkan</button>
+                    <button type="button" id="btn-reset-energy-filter" class="ds-btn-secondary">Reset</button>
                 </div>
             </form>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 font-mono text-[11px] text-[#475569]">
-            <span>RENTANG AKTIF: <strong id="active-range-label" class="text-[#0B192C]">-</strong></span>
-            <span>ENDPOINT: <strong class="text-[#0B192C]">GET /api/energy-recap</strong></span>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t pt-3 ds-label-sm ds-muted ds-tnum" style="border-color: var(--color-border);">
+            <span>Rentang aktif: <strong id="active-range-label" style="color: var(--color-on-surface);">-</strong></span>
+            <span>Endpoint: <strong style="color: var(--color-on-surface);">GET /api/energy-recap</strong></span>
         </div>
     </div>
 
     <!-- Alert Error -->
-    <div id="energy-recap-error" role="alert" class="hidden border-[1.5px] border-[#0B192C] border-l-4 border-l-[#C41E22] bg-[#FEF2F2] px-4 py-3 text-sm font-medium text-[#C41E22]"></div>
+    <div id="energy-recap-error" role="alert" class="hidden ds-alert-danger"></div>
 
-    <!-- 4 Kartu Ringkasan (Summary Cards - KAN-57) -->
-    <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <div class="border-[1.5px] border-[#0B192C] border-t-4 border-t-[#FBBF24] bg-white p-3.5 sm:p-5">
-            <div class="flex items-center justify-between gap-1">
-                <span class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#475569]">Mode Selalu Terang</span>
-                <span class="bg-[#FBBF24] border border-[#0B192C] px-1.5 sm:px-2 py-0.5 font-mono text-[9px] sm:text-[10px] font-bold text-[#0B192C]">BASELINE</span>
+    <!-- 4 Kartu Ringkasan (Max 1 highlight card) -->
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div class="ds-stat flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="ds-label-sm ds-muted">Mode selalu terang</span>
+                <span class="ds-badge ds-badge-neutral">Baseline</span>
             </div>
-            <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="summary-baseline-kwh" class="text-2xl sm:text-3xl font-extrabold text-[#B45309]">0</span>
-                <span class="font-mono text-xs sm:text-sm font-bold text-[#64748B]">kWh</span>
+            <div class="flex items-baseline gap-1.5">
+                <span id="summary-baseline-kwh" class="ds-metric-lg">0</span>
+                <span class="ds-label-md ds-muted">kWh</span>
             </div>
-            <div class="mt-1 text-[11px] sm:text-xs text-[#475569]">Estimasi nyala penuh 100%</div>
+            <div class="ds-label-sm ds-muted">Estimasi nyala penuh 100%</div>
         </div>
 
-        <div class="border-[1.5px] border-[#0B192C] border-t-4 border-t-[#059669] bg-white p-3.5 sm:p-5">
-            <div class="flex items-center justify-between gap-1">
-                <span class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#475569]">Mode Adaptif (Aktual)</span>
-                <span class="bg-[#ECFDF5] border border-[#059669] px-1.5 sm:px-2 py-0.5 font-mono text-[9px] sm:text-[10px] font-bold text-[#059669]">AKTUAL</span>
+        <div class="ds-stat flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="ds-label-sm ds-muted">Mode adaptif (aktual)</span>
+                <span class="ds-badge ds-badge-success">Aktual</span>
             </div>
-            <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="summary-adaptive-kwh" class="text-2xl sm:text-3xl font-extrabold text-[#059669]">0</span>
-                <span class="font-mono text-xs sm:text-sm font-bold text-[#64748B]">kWh</span>
+            <div class="flex items-baseline gap-1.5">
+                <span id="summary-adaptive-kwh" class="ds-metric-lg" style="color: var(--color-success);">0</span>
+                <span class="ds-label-md ds-muted">kWh</span>
             </div>
-            <div class="mt-1 text-[11px] sm:text-xs text-[#475569]">Konsumsi aktual dimming PWM</div>
+            <div class="ds-label-sm ds-muted">Konsumsi aktual dimming PWM</div>
         </div>
 
-        <div class="border-[1.5px] border-[#0B192C] border-t-4 border-t-[#0B192C] bg-white p-3.5 sm:p-5">
-            <div class="flex items-center justify-between gap-1">
-                <span class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#475569]">Estimasi Penghematan</span>
-                <span class="bg-[#0B192C] px-1.5 sm:px-2 py-0.5 font-mono text-[9px] sm:text-[10px] font-bold text-white">SAVED</span>
+        <div class="ds-stat flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="ds-label-sm ds-muted">Estimasi penghematan</span>
+                <span class="ds-badge ds-badge-info">Saved</span>
             </div>
-            <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="summary-saved-kwh" class="text-2xl sm:text-3xl font-extrabold text-[#0B192C]">0</span>
-                <span class="font-mono text-xs sm:text-sm font-bold text-[#64748B]">kWh</span>
+            <div class="flex items-baseline gap-1.5">
+                <span id="summary-saved-kwh" class="ds-metric-lg">0</span>
+                <span class="ds-label-md ds-muted">kWh</span>
             </div>
-            <div class="mt-1 text-[11px] sm:text-xs text-[#475569]">Selisih Baseline &minus; Adaptif</div>
+            <div class="ds-label-sm ds-muted">Selisih Baseline &minus; Adaptif</div>
         </div>
 
-        <div class="border-[1.5px] border-[#0B192C] border-t-4 border-t-[#C41E22] bg-white p-3.5 sm:p-5">
-            <div class="flex items-center justify-between gap-1">
-                <span class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#475569]">Efisiensi Energi</span>
-                <span class="bg-[#FEF2F2] border border-[#C41E22] px-1.5 sm:px-2 py-0.5 font-mono text-[9px] sm:text-[10px] font-bold text-[#C41E22]">EFISIENSI</span>
+        <div class="ds-stat-highlight flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+                <span class="ds-label-sm" style="color: rgba(255,255,255,0.85);">Efisiensi energi</span>
+                <span class="ds-badge" style="background-color: rgba(255,255,255,0.18); color: var(--color-on-accent);">Efisiensi</span>
             </div>
-            <div class="mt-2 flex items-baseline gap-1">
-                <span id="summary-efficiency-pct" class="text-2xl sm:text-3xl font-extrabold text-[#C41E22]">0</span>
-                <span class="font-mono text-base sm:text-lg font-bold text-[#C41E22]">%</span>
+            <div class="flex items-baseline gap-1">
+                <span id="summary-efficiency-pct" class="ds-metric-lg" style="color: var(--color-on-accent);">0</span>
+                <span class="text-lg font-semibold" style="color: var(--color-on-accent);">%</span>
             </div>
-            <div class="mt-1 text-[11px] sm:text-xs text-[#475569]">Persentase hemat terhadap baseline</div>
+            <div class="ds-label-sm" style="color: rgba(255,255,255,0.85);">Persentase hemat terhadap baseline</div>
         </div>
     </div>
 
-    <!-- Grafik Perbandingan Interaktif (Chart.js - KAN-57) -->
-    <section class="border-[1.5px] border-[#0B192C] bg-white p-4 sm:p-6 flex flex-col gap-4">
-        <div class="flex flex-col gap-3 border-b border-[#E2E8F0] pb-4 sm:flex-row sm:items-center sm:justify-between">
+    <!-- Grafik Perbandingan Interaktif (Chart.js) -->
+    <section class="ds-card flex flex-col gap-4">
+        <div class="flex flex-col gap-3 border-b pb-4 sm:flex-row sm:items-center sm:justify-between" style="border-color: var(--color-border);">
             <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-[#0B192C]">Grafik Perbandingan Konsumsi Energi (kWh)</h2>
-                <p class="text-xs text-[#475569]">
-                    Tren perbandingan Mode Selalu Terang (100%) vs Mode Adaptif berdasarkan log sensor &amp; operasional
+                <h2 class="ds-headline-md">Grafik perbandingan konsumsi energi (kWh)</h2>
+                <p class="ds-body-md ds-muted">
+                    Tren perbandingan Mode Selalu Terang (100%) vs Mode Adaptif berdasarkan log sensor.
                 </p>
             </div>
             <div class="inline-flex items-center gap-2" role="group" aria-label="Pilih tipe grafik">
-                <button
-                    type="button"
-                    data-chart-type="bar"
-                    class="chart-type-btn border-[1.5px] border-[#0B192C] bg-[#0B192C] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-white transition cursor-pointer"
-                >
-                    Bar Chart
-                </button>
-                <button
-                    type="button"
-                    data-chart-type="line"
-                    class="chart-type-btn border-[1.5px] border-[#0B192C] bg-white px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0B192C] hover:bg-[#F1F5F9] transition cursor-pointer"
-                >
-                    Line Chart
-                </button>
+                <button type="button" data-chart-type="bar" class="chart-type-btn ds-nav-pill ds-nav-pill-active">Bar Chart</button>
+                <button type="button" data-chart-type="line" class="chart-type-btn ds-nav-pill">Line Chart</button>
             </div>
         </div>
 
-        <!-- Empty State -->
-        <div id="energy-recap-empty" class="hidden border-[1.5px] border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-6 py-10 text-center">
-            <p class="font-mono text-xs font-bold uppercase tracking-wider text-[#0B192C]">Belum ada data konsumsi energi pada periode ini</p>
-            <p class="mt-1.5 text-xs text-[#475569]">
-                Coba ubah rentang tanggal atau kirim data telemetri sensor agar sistem dapat menghitung estimasi penghematan energi.
+        <div id="energy-recap-empty" class="hidden ds-card-muted border-dashed px-6 py-10 text-center">
+            <p class="ds-label-md">Belum ada data konsumsi energi pada periode ini</p>
+            <p class="mt-1.5 ds-body-md ds-muted">
+                Coba ubah rentang tanggal atau kirim data telemetri sensor agar sistem dapat menghitung penghematan energi.
             </p>
         </div>
 
@@ -208,34 +147,32 @@
     </section>
 
     <!-- Tabel Rincian Per Periode (KAN-57) -->
-    <section class="border-[1.5px] border-[#0B192C] bg-white p-4 sm:p-6 flex flex-col gap-4">
-        <div class="border-b border-[#E2E8F0] pb-3">
-            <h2 class="text-base font-extrabold text-[#0B192C]">Rincian Data Periode (Grafik)</h2>
-            <p class="text-xs text-[#475569]">Detail konsumsi energi dan efisiensi per interval waktu sesuai filter aktif</p>
+    <section class="ds-card flex flex-col gap-4">
+        <div>
+            <h2 class="ds-headline-md">Rincian data periode (grafik)</h2>
+            <p class="ds-body-md ds-muted">Detail konsumsi energi dan efisiensi per interval waktu sesuai filter aktif.</p>
         </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="border-b-[1.5px] border-[#0B192C] bg-[#F8FAFC] font-mono text-[11px] uppercase tracking-wider text-[#475569]">
+        <div class="ds-table-wrap">
+            <table class="ds-table">
+                <thead>
                     <tr>
-                        <th class="px-4 py-3">Periode</th>
-                        <th class="px-4 py-3">Mode Selalu Terang (kWh)</th>
-                        <th class="px-4 py-3">Mode Adaptif (kWh)</th>
-                        <th class="px-4 py-3">Penghematan (kWh)</th>
-                        <th class="px-4 py-3 text-right">Efisiensi (%)</th>
+                        <th>Periode</th>
+                        <th class="text-right">Mode Selalu Terang (kWh)</th>
+                        <th class="text-right">Mode Adaptif (kWh)</th>
+                        <th class="text-right">Penghematan (kWh)</th>
+                        <th class="text-right">Efisiensi (%)</th>
                     </tr>
                 </thead>
-                <tbody id="energy-recap-table-body" class="divide-y divide-[#E2E8F0] text-xs">
+                <tbody id="energy-recap-table-body">
                     <tr>
-                        <td colspan="5" class="px-4 py-6 text-center text-[#64748B]">Memuat rincian data energi...</td>
+                        <td colspan="5" class="text-center ds-muted py-6">Memuat rincian data energi...</td>
                     </tr>
                 </tbody>
             </table>
         </div>
     </section>
 
-    <!-- =========================================================
-         KAN-56 / KAN-86: Catatan Rekapitulasi Tersimpan & Hitung Ulang
-         ========================================================= -->
+    <!-- Catatan Rekapitulasi Tersimpan & Pembaruan Baseline (KAN-56 / KAN-86 / KAN-87) -->
     @php
         $totalActualKwh = $recaps->sum('actual_energy_kwh');
         $totalBaselineKwh = $recaps->sum('baseline_energy_kwh');
@@ -243,40 +180,36 @@
         $totalSavingsIdr = $recaps->sum('estimated_cost_savings_idr');
     @endphp
 
-    <section class="border-[1.5px] border-[#0B192C] bg-white p-4 sm:p-6 flex flex-col gap-5">
-        <div class="flex flex-col gap-2 border-b border-[#E2E8F0] pb-4 md:flex-row md:items-end md:justify-between">
-            <div>
-                <span class="inline-block bg-[#0B192C] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white mb-1.5">
-                    KAN-56 / KAN-86 / KAN-87 • REKAPITULASI TERSIMPAN
-                </span>
-                <h2 class="text-base sm:text-lg font-extrabold text-[#0B192C]">Catatan Rekapitulasi Periodik &amp; Pembaruan Baseline</h2>
-                <p class="text-xs text-[#475569]">
-                    Total {{ $recaps->count() }} catatan tersimpan • Aktual {{ number_format($totalActualKwh, 3) }} kWh vs Baseline {{ number_format($totalBaselineKwh, 3) }} kWh • Hemat {{ number_format($totalSavedKwh, 3) }} kWh (Rp {{ number_format($totalSavingsIdr, 0, ',', '.') }})
-                </p>
-            </div>
+    <section class="ds-card flex flex-col gap-5">
+        <div class="border-b pb-4" style="border-color: var(--color-border);">
+            <span class="ds-badge ds-badge-neutral mb-2">KAN-56 / KAN-86 / KAN-87 · Rekapitulasi Tersimpan</span>
+            <h2 class="ds-headline-md">Catatan rekapitulasi periodik &amp; pembaruan baseline</h2>
+            <p class="mt-1 ds-body-md ds-muted ds-tnum">
+                Total {{ $recaps->count() }} catatan tersimpan · Aktual {{ number_format($totalActualKwh, 3) }} kWh vs Baseline {{ number_format($totalBaselineKwh, 3) }} kWh · Hemat {{ number_format($totalSavedKwh, 3) }} kWh (Rp {{ number_format($totalSavingsIdr, 0, ',', '.') }})
+            </p>
         </div>
 
-        <!-- Filter Data Rekapitulasi Tersimpan (KAN-86) -->
-        <form method="GET" action="{{ route('energy-recaps.index') }}" class="border-[1.5px] border-[#0B192C] bg-[#F8FAFC] p-3.5 sm:p-4">
+        <!-- Filter Data Rekapitulasi Tersimpan -->
+        <form method="GET" action="{{ route('energy-recaps.index') }}" class="ds-card-muted">
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div>
-                    <label for="filter-period-type" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Tipe Periode</label>
-                    <select id="filter-period-type" name="period_type" class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none">
+                    <label for="filter-period-type" class="ds-label">Tipe periode</label>
+                    <select id="filter-period-type" name="period_type" class="ds-select">
                         <option value="">Semua Periode</option>
                         <option value="DAILY" @selected(($filters['period_type'] ?? '') === 'DAILY')>Harian (DAILY)</option>
                         <option value="MONTHLY" @selected(($filters['period_type'] ?? '') === 'MONTHLY')>Bulanan (MONTHLY)</option>
                     </select>
                 </div>
                 <div>
-                    <label for="filter-scope" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Cakupan</label>
-                    <select id="filter-scope" name="scope" class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none">
+                    <label for="filter-scope" class="ds-label">Cakupan</label>
+                    <select id="filter-scope" name="scope" class="ds-select">
                         <option value="">Semua Cakupan</option>
                         <option value="ALL" @selected(($filters['scope'] ?? '') === 'ALL')>Agregat Seluruh Lampu (ALL)</option>
                     </select>
                 </div>
                 <div>
-                    <label for="recap-filter-lamp-id" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Filter Lampu</label>
-                    <select id="recap-filter-lamp-id" name="lamp_id" class="w-full border-[1.5px] border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none">
+                    <label for="recap-filter-lamp-id" class="ds-label">Filter lampu</label>
+                    <select id="recap-filter-lamp-id" name="lamp_id" class="ds-select">
                         <option value="">Semua Lampu</option>
                         @foreach ($lamps as $lampItem)
                             <option value="{{ $lampItem->id }}" @selected(($filters['lamp_id'] ?? '') === (string) $lampItem->id)>
@@ -286,142 +219,124 @@
                     </select>
                 </div>
                 <div class="flex items-end gap-2">
-                    <button type="submit" class="w-full bg-[#0B192C] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C41E22] transition cursor-pointer">
-                        Terapkan Filter
-                    </button>
+                    <button type="submit" class="ds-btn-primary flex-1">Terapkan filter</button>
                     @if (($filters['period_type'] ?? '') !== '' || ($filters['scope'] ?? '') !== '' || ($filters['lamp_id'] ?? '') !== '')
-                        <a href="{{ route('energy-recaps.index') }}" class="whitespace-nowrap border-[1.5px] border-[#0B192C] bg-white px-3 py-2 font-mono text-xs font-bold uppercase text-[#0B192C] hover:bg-[#F1F5F9]">
-                            Reset
-                        </a>
+                        <a href="{{ route('energy-recaps.index') }}" class="ds-btn-secondary">Reset</a>
                     @endif
                 </div>
             </div>
         </form>
 
-        <!-- Tabel Rekapitulasi Konsumsi Energi Tersimpan (KAN-86) -->
-        <div class="border-[1.5px] border-[#0B192C] bg-white overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="border-b-[1.5px] border-[#0B192C] bg-[#F8FAFC] font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C]">
+        <!-- Tabel Rekapitulasi Tersimpan -->
+        <div class="ds-table-wrap">
+            <table class="ds-table">
+                <thead>
+                    <tr>
+                        <th>Periode</th>
+                        <th>Cakupan / Lampu</th>
+                        <th>Operasi &amp; Sensor</th>
+                        <th class="text-right">Aktual vs Baseline</th>
+                        <th class="text-right">Penghematan</th>
+                        <th>Tarif &amp; Dihitung</th>
+                        <th class="text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($recaps as $recap)
                         <tr>
-                            <th class="px-4 py-3.5">Periode</th>
-                            <th class="px-4 py-3.5">Cakupan / Lampu</th>
-                            <th class="px-4 py-3.5">Operasi &amp; Sensor</th>
-                            <th class="px-4 py-3.5">Aktual vs Baseline</th>
-                            <th class="px-4 py-3.5">Penghematan</th>
-                            <th class="px-4 py-3.5">Tarif &amp; Dihitung</th>
-                            <th class="px-4 py-3.5 text-right">Aksi (KAN-86 / KAN-87)</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[#E2E8F0]">
-                        @forelse ($recaps as $recap)
-                            <tr class="hover:bg-[#F8FAFC]">
-                                <td class="px-4 py-3.5">
-                                    <span class="inline-flex border border-[#0B192C] bg-[#FBBF24] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0B192C]">
-                                        {{ $recap->period_type->value }}
-                                    </span>
-                                    <div class="mt-1 font-mono text-xs font-bold text-[#0B192C]">
-                                        {{ $recap->period_start?->format('d/m/Y') }}
-                                    </div>
-                                    <div class="text-[11px] text-[#64748B]">
-                                        s/d {{ $recap->period_end?->format('d/m/Y H:i') }}
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3.5">
-                                    <div class="font-mono font-bold text-[#0B192C]">{{ $recap->scope_key }}</div>
-                                    <div class="text-xs text-[#475569]">
-                                        {{ $recap->lamp ? "{$recap->lamp->lamp_code} — {$recap->lamp->name}" : 'Agregat Seluruh Lampu' }}
-                                    </div>
-                                    @if ($recap->calculation_notes)
-                                        <div class="mt-1 text-[11px] text-[#64748B] max-w-xs">{{ $recap->calculation_notes }}</div>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3.5 text-xs text-[#0B192C]">
-                                    <div>Durasi: <span class="font-mono font-bold">{{ number_format($recap->operating_hours, 2) }} jam</span></div>
-                                    <div>Data sensor: <span class="font-mono font-bold">{{ $recap->reading_count }}</span> record</div>
-                                    <div>Daya nominal: <span class="font-mono font-bold">{{ number_format($recap->nominal_power_watt, 1) }} W</span></div>
-                                </td>
-                                <td class="px-4 py-3.5 text-xs">
-                                    <div class="text-[#0B192C]">Aktual: <span class="font-mono font-bold">{{ number_format($recap->actual_energy_kwh, 4) }} kWh</span></div>
-                                    <div class="text-[#C41E22]">Baseline: <span class="font-mono font-bold">{{ number_format($recap->baseline_energy_kwh, 4) }} kWh</span></div>
-                                </td>
-                                <td class="px-4 py-3.5 text-xs">
-                                    <div class="font-mono font-bold text-[#059669]">
-                                        {{ number_format($recap->saved_energy_kwh, 4) }} kWh ({{ number_format($recap->saving_percentage, 2) }}%)
-                                    </div>
-                                    <div class="text-[#475569]">
-                                        Hemat Rp {{ number_format($recap->estimated_cost_savings_idr, 0, ',', '.') }}
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3.5 text-xs text-[#475569]">
-                                    <div>Rp {{ number_format($recap->tariff_per_kwh, 0, ',', '.') }}/kWh</div>
-                                    <div class="mt-0.5 text-[11px]">{{ $recap->calculated_at?->format('d/m/Y H:i') ?? '-' }}</div>
-                                </td>
-                                <td class="px-4 py-3.5 text-right">
-                                    <div class="inline-flex items-center justify-end gap-2">
-                                        <button
-                                            type="button"
-                                            id="btn-recalculate-recap-{{ $recap->id }}"
-                                            onclick="openUpdateRecapModal({{ Js::from([
-                                                'id' => $recap->id,
-                                                'action' => route('energy-recaps.update', $recap),
-                                                'scope_key' => $recap->scope_key,
-                                                'period_label' => $recap->period_type->label() . ' (' . ($recap->period_start?->format('d/m/Y') ?? '-') . ')',
-                                                'nominal_power_watt' => $recap->nominal_power_watt,
-                                                'baseline_energy_kwh' => $recap->baseline_energy_kwh,
-                                                'tariff_per_kwh' => $recap->tariff_per_kwh,
-                                                'calculation_notes' => $recap->calculation_notes,
-                                            ]) }})"
-                                            class="inline-flex items-center whitespace-nowrap border-[1.5px] border-[#0B192C] bg-[#FBBF24] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0B192C] hover:bg-[#0B192C] hover:text-white transition cursor-pointer"
-                                        >
-                                            Hitung Ulang / Perbarui
-                                        </button>
+                            <td>
+                                <span class="ds-badge ds-badge-warning">{{ $recap->period_type->value }}</span>
+                                <div class="mt-1 ds-data-md font-semibold">{{ $recap->period_start?->format('d/m/Y') }}</div>
+                                <div class="ds-label-sm ds-muted ds-tnum">s/d {{ $recap->period_end?->format('d/m/Y H:i') }}</div>
+                            </td>
+                            <td>
+                                <div class="ds-data-md font-semibold">{{ $recap->scope_key }}</div>
+                                <div class="ds-body-md ds-muted">
+                                    {{ $recap->lamp ? "{$recap->lamp->lamp_code} — {$recap->lamp->name}" : 'Agregat Seluruh Lampu' }}
+                                </div>
+                                @if ($recap->calculation_notes)
+                                    <div class="mt-1 ds-label-sm ds-muted max-w-xs">{{ $recap->calculation_notes }}</div>
+                                @endif
+                            </td>
+                            <td class="ds-label-sm ds-tnum">
+                                <div>Durasi: <strong>{{ number_format($recap->operating_hours, 2) }} jam</strong></div>
+                                <div>Data sensor: <strong>{{ $recap->reading_count }}</strong> record</div>
+                                <div>Daya nominal: <strong>{{ number_format($recap->nominal_power_watt, 1) }} W</strong></div>
+                            </td>
+                            <td class="text-right ds-tnum">
+                                <div class="ds-label-sm">Aktual: <strong>{{ number_format($recap->actual_energy_kwh, 4) }} kWh</strong></div>
+                                <div class="ds-label-sm" style="color: var(--color-danger);">Baseline: <strong>{{ number_format($recap->baseline_energy_kwh, 4) }} kWh</strong></div>
+                            </td>
+                            <td class="text-right ds-tnum">
+                                <div class="ds-data-md font-semibold" style="color: var(--color-success);">
+                                    {{ number_format($recap->saved_energy_kwh, 4) }} kWh ({{ number_format($recap->saving_percentage, 2) }}%)
+                                </div>
+                                <div class="ds-label-sm ds-muted">Hemat Rp {{ number_format($recap->estimated_cost_savings_idr, 0, ',', '.') }}</div>
+                            </td>
+                            <td class="ds-label-sm ds-muted ds-tnum">
+                                <div>Rp {{ number_format($recap->tariff_per_kwh, 0, ',', '.') }}/kWh</div>
+                                <div class="mt-0.5">{{ $recap->calculated_at?->format('d/m/Y H:i') ?? '-' }}</div>
+                            </td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center justify-end gap-2">
+                                    <button
+                                        type="button"
+                                        id="btn-recalculate-recap-{{ $recap->id }}"
+                                        onclick="openUpdateRecapModal({{ Js::from([
+                                            'id' => $recap->id,
+                                            'action' => route('energy-recaps.update', $recap),
+                                            'scope_key' => $recap->scope_key,
+                                            'period_label' => $recap->period_type->label() . ' (' . ($recap->period_start?->format('d/m/Y') ?? '-') . ')',
+                                            'nominal_power_watt' => $recap->nominal_power_watt,
+                                            'baseline_energy_kwh' => $recap->baseline_energy_kwh,
+                                            'tariff_per_kwh' => $recap->tariff_per_kwh,
+                                            'calculation_notes' => $recap->calculation_notes,
+                                        ]) }})"
+                                        class="ds-btn-secondary ds-btn-sm"
+                                    >
+                                        Hitung Ulang / Perbarui
+                                    </button>
 
-                                        <form
-                                            method="POST"
-                                            action="{{ route('energy-recaps.destroy', $recap) }}"
-                                            onsubmit="return confirm('Hapus data rekapitulasi energi #{{ $recap->id }} ({{ $recap->scope_key }})? Tindakan ini tidak dapat dibatalkan.');"
-                                            class="inline"
-                                        >
-                                            @csrf
-                                            @method('DELETE')
-                                            <button
-                                                type="submit"
-                                                id="btn-delete-energy-recap-{{ $recap->id }}"
-                                                class="inline-flex items-center whitespace-nowrap border-[1.5px] border-[#C41E22] bg-[#FEF2F2] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#C41E22] hover:bg-[#C41E22] hover:text-white transition cursor-pointer"
-                                            >
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="px-4 py-8 text-center text-sm text-[#64748B]">
-                                    Belum ada catatan rekapitulasi konsumsi energi yang tersimpan.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                    <form
+                                        method="POST"
+                                        action="{{ route('energy-recaps.destroy', $recap) }}"
+                                        onsubmit="return confirm('Hapus data rekapitulasi energi #{{ $recap->id }} ({{ $recap->scope_key }})? Tindakan ini tidak dapat dibatalkan.');"
+                                        class="inline"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" id="btn-delete-energy-recap-{{ $recap->id }}" class="ds-btn-danger ds-btn-sm">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center ds-muted py-8">
+                                Belum ada catatan rekapitulasi konsumsi energi yang tersimpan.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </section>
 </div>
 
 <!-- Modal Hitung Ulang / Perbarui Rekapitulasi Energi (KAN-86) -->
-<div id="modal-update-recap" class="fixed inset-0 z-50 {{ $errors->any() && old('_recap_id') ? 'flex' : 'hidden' }} items-center justify-center bg-[#0B192C]/75 p-4">
-    <div class="w-full max-w-lg border-[1.5px] border-[#0B192C] bg-white p-5 sm:p-6">
-        <div class="flex items-start justify-between border-b border-[#E2E8F0] pb-3">
+<div id="modal-update-recap" class="ds-modal-backdrop fixed inset-0 z-50 {{ $errors->any() && old('_recap_id') ? 'flex' : 'hidden' }} items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-recap-title" class="ds-modal w-full max-w-lg p-5 sm:p-6">
+        <div class="flex items-start justify-between border-b pb-3" style="border-color: var(--color-border);">
             <div>
-                <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#C41E22]">KAN-86 • UPDATE REKAPITULASI</span>
-                <h2 class="mt-0.5 text-lg font-extrabold text-[#0B192C]">Hitung Ulang / Perbarui Rekapitulasi Energi</h2>
-                <p id="modal-recap-subtitle" class="mt-0.5 text-xs text-[#64748B]">
+                <span class="ds-label-sm" style="color: var(--color-accent-strong);">KAN-86 · Update Rekapitulasi</span>
+                <h2 id="modal-recap-title" class="mt-0.5 ds-headline-md">Hitung ulang / perbarui rekapitulasi energi</h2>
+                <p id="modal-recap-subtitle" class="mt-0.5 ds-label-sm ds-muted">
                     {{ old('_recap_scope') ? old('_recap_scope') . ' — ' . old('_recap_period') : 'Sesuaikan baseline atau hitung ulang dari data sensor terbaru' }}
                 </p>
             </div>
-            <button type="button" onclick="closeUpdateRecapModal()" class="border border-[#CBD5E1] px-2 py-0.5 font-mono text-sm font-bold text-[#0B192C] hover:bg-[#F1F5F9] cursor-pointer">&times;</button>
+            <button type="button" aria-label="Tutup dialog" onclick="closeUpdateRecapModal()" class="ds-icon-btn">&times;</button>
         </div>
 
         <form id="form-update-recap" method="POST" action="{{ old('_recap_id') ? route('energy-recaps.update', old('_recap_id')) : '' }}" class="mt-4 flex flex-col gap-3.5">
@@ -431,26 +346,27 @@
             <input type="hidden" id="edit_recap_scope" name="_recap_scope" value="{{ old('_recap_scope') }}">
             <input type="hidden" id="edit_recap_period" name="_recap_period" value="{{ old('_recap_period') }}">
 
-            <div class="border border-[#CBD5E1] bg-[#F8FAFC] p-3">
-                <label class="inline-flex items-start gap-2.5 text-xs text-[#0B192C] cursor-pointer">
+            <div class="ds-card-muted">
+                <label class="inline-flex items-start gap-2.5 ds-body-md cursor-pointer">
                     <input
                         id="edit_recalculate_from_sensors"
                         type="checkbox"
                         name="recalculate_from_sensors"
                         value="1"
                         {{ old('recalculate_from_sensors', '1') ? 'checked' : '' }}
-                        class="mt-0.5 border-[#0B192C] text-[#C41E22]"
+                        class="mt-1 h-4 w-4 rounded"
+                        style="accent-color: var(--color-accent-strong);"
                     >
                     <span>
                         <strong class="block">Hitung ulang dari data sensor terbaru</strong>
-                        <span class="text-[#64748B]">Membaca ulang telemetri sensor pada rentang periode menggunakan rumus KAN-56. Hapus centang jika hanya ingin menyesuaikan baseline/tarif.</span>
+                        <span class="ds-label-sm ds-muted">Membaca ulang telemetri sensor pada rentang periode menggunakan rumus KAN-56. Hapus centang jika hanya menyesuaikan baseline/tarif.</span>
                     </span>
                 </label>
             </div>
 
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                    <label for="edit_nominal_power_watt" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Daya Nominal (Watt)</label>
+                    <label for="edit_nominal_power_watt" class="ds-label">Daya nominal (Watt)</label>
                     <input
                         id="edit_nominal_power_watt"
                         type="number"
@@ -459,15 +375,15 @@
                         name="nominal_power_watt"
                         value="{{ old('nominal_power_watt') }}"
                         placeholder="Contoh: 100"
-                        class="w-full border-[1.5px] {{ $errors->has('nominal_power_watt') ? 'border-[#C41E22]' : 'border-[#CBD5E1]' }} bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none"
+                        class="ds-input ds-tnum {{ $errors->has('nominal_power_watt') ? 'ds-input-error' : '' }}"
                     >
                     @error('nominal_power_watt')
-                        <p class="mt-1 text-xs font-medium text-[#C41E22]">{{ $message }}</p>
+                        <p class="mt-1 ds-label-sm" style="color: var(--color-danger);">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="edit_baseline_energy_kwh" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Koreksi Baseline (kWh)</label>
+                    <label for="edit_baseline_energy_kwh" class="ds-label">Koreksi baseline (kWh)</label>
                     <input
                         id="edit_baseline_energy_kwh"
                         type="number"
@@ -475,17 +391,17 @@
                         min="0"
                         name="baseline_energy_kwh"
                         value="{{ old('baseline_energy_kwh') }}"
-                        placeholder="Kosongkan untuk hitung otomatis"
-                        class="w-full border-[1.5px] {{ $errors->has('baseline_energy_kwh') ? 'border-[#C41E22]' : 'border-[#CBD5E1]' }} bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none"
+                        placeholder="Kosongkan untuk otomatis"
+                        class="ds-input ds-tnum {{ $errors->has('baseline_energy_kwh') ? 'ds-input-error' : '' }}"
                     >
                     @error('baseline_energy_kwh')
-                        <p class="mt-1 text-xs font-medium text-[#C41E22]">{{ $message }}</p>
+                        <p class="mt-1 ds-label-sm" style="color: var(--color-danger);">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
             <div>
-                <label for="edit_tariff_per_kwh" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Tarif Listrik (Rp / kWh)</label>
+                <label for="edit_tariff_per_kwh" class="ds-label">Tarif listrik (Rp / kWh)</label>
                 <input
                     id="edit_tariff_per_kwh"
                     type="number"
@@ -494,34 +410,30 @@
                     name="tariff_per_kwh"
                     value="{{ old('tariff_per_kwh') }}"
                     placeholder="Contoh: 1500"
-                    class="w-full border-[1.5px] {{ $errors->has('tariff_per_kwh') ? 'border-[#C41E22]' : 'border-[#CBD5E1]' }} bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none"
+                    class="ds-input ds-tnum {{ $errors->has('tariff_per_kwh') ? 'ds-input-error' : '' }}"
                 >
                 @error('tariff_per_kwh')
-                    <p class="mt-1 text-xs font-medium text-[#C41E22]">{{ $message }}</p>
+                    <p class="mt-1 ds-label-sm" style="color: var(--color-danger);">{{ $message }}</p>
                 @enderror
             </div>
 
             <div>
-                <label for="edit_calculation_notes" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B192C] mb-1">Catatan Pembaruan</label>
+                <label for="edit_calculation_notes" class="ds-label">Catatan pembaruan</label>
                 <textarea
                     id="edit_calculation_notes"
                     name="calculation_notes"
                     rows="2"
                     placeholder="Contoh: Penyesuaian baseline setelah kalibrasi sensor arus"
-                    class="w-full border-[1.5px] {{ $errors->has('calculation_notes') ? 'border-[#C41E22]' : 'border-[#CBD5E1]' }} bg-white px-3 py-2 text-xs text-[#0B192C] focus:border-[#0B192C] focus:outline-none"
+                    class="ds-textarea {{ $errors->has('calculation_notes') ? 'ds-input-error' : '' }}"
                 >{{ old('calculation_notes') }}</textarea>
                 @error('calculation_notes')
-                    <p class="mt-1 text-xs font-medium text-[#C41E22]">{{ $message }}</p>
+                    <p class="mt-1 ds-label-sm" style="color: var(--color-danger);">{{ $message }}</p>
                 @enderror
             </div>
 
             <div class="mt-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-                <button type="button" onclick="closeUpdateRecapModal()" class="border-[1.5px] border-[#0B192C] bg-white px-4 py-2 font-mono text-xs font-bold uppercase text-[#0B192C] hover:bg-[#F1F5F9] cursor-pointer">
-                    Batal
-                </button>
-                <button type="submit" id="btn-submit-update-recap" class="bg-[#C41E22] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#A3161A] transition cursor-pointer">
-                    Simpan &amp; Hitung Ulang
-                </button>
+                <button type="button" onclick="closeUpdateRecapModal()" class="ds-btn-secondary">Batal</button>
+                <button type="submit" id="btn-submit-update-recap" class="ds-btn-primary">Simpan &amp; hitung ulang</button>
             </div>
         </form>
     </div>
@@ -536,6 +448,11 @@
     let activeChartType = 'bar';
     let energyChartInstance = null;
     let latestRecapPayload = null;
+
+    function getToken(name, fallback) {
+        const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return val || fallback;
+    }
 
     function openUpdateRecapModal(recap) {
         const modal = document.getElementById('modal-update-recap');
@@ -608,8 +525,8 @@
         document.querySelectorAll('.period-btn').forEach((button) => {
             const isSelected = button.dataset.period === activePeriod;
             button.className = isSelected
-                ? 'period-btn border-[1.5px] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider transition cursor-pointer border-[#0B192C] bg-[#0B192C] text-white'
-                : 'period-btn border-[1.5px] px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-wider transition cursor-pointer border-[#0B192C] bg-white text-[#0B192C] hover:bg-[#F1F5F9]';
+                ? 'period-btn ds-nav-pill ds-nav-pill-active'
+                : 'period-btn ds-nav-pill';
         });
     }
 
@@ -617,8 +534,8 @@
         document.querySelectorAll('.chart-type-btn').forEach((button) => {
             const isSelected = button.dataset.chartType === activeChartType;
             button.className = isSelected
-                ? 'chart-type-btn border-[1.5px] border-[#0B192C] bg-[#0B192C] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-white transition cursor-pointer'
-                : 'chart-type-btn border-[1.5px] border-[#0B192C] bg-white px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0B192C] hover:bg-[#F1F5F9] transition cursor-pointer';
+                ? 'chart-type-btn ds-nav-pill ds-nav-pill-active'
+                : 'chart-type-btn ds-nav-pill';
         });
     }
 
@@ -665,10 +582,12 @@
             return;
         }
 
-        const isDark = document.documentElement.classList.contains('dark');
-        const tickColor = isDark ? '#a1a1aa' : '#475569';
-        const legendColor = isDark ? '#ffffff' : '#0B192C';
-        const gridColor = isDark ? 'rgba(30, 41, 59, 0.85)' : 'rgba(203, 213, 225, 0.7)';
+        const tickColor = getToken('--color-on-surface-muted', '#666660');
+        const legendColor = getToken('--color-on-surface', '#1F1F17');
+        const gridColor = getToken('--color-border', '#EBEBE8');
+        const surfaceColor = getToken('--color-surface', '#FFFFFF');
+        const chartProfit = getToken('--color-chart-profit', '#F05A2C');
+        const chartLoss = getToken('--color-chart-loss', '#1F1F17');
 
         const labels = chartData.map((item) => item.label);
         const baselineSeries = chartData.map((item) => Number(item.baseline_kwh ?? 0));
@@ -688,20 +607,22 @@
                     {
                         label: 'Mode Selalu Terang (Baseline kWh)',
                         data: baselineSeries,
-                        backgroundColor: isLine ? 'rgba(251, 191, 36, 0.22)' : '#FBBF24',
-                        borderColor: isDark ? '#FBBF24' : '#0B192C',
+                        backgroundColor: chartLoss,
+                        borderColor: chartLoss,
                         borderWidth: 2,
+                        borderRadius: isLine ? 0 : 4,
                         tension: 0.25,
-                        fill: isLine,
+                        fill: false,
                     },
                     {
                         label: 'Mode Adaptif (Aktual kWh)',
                         data: adaptiveSeries,
-                        backgroundColor: isLine ? 'rgba(5, 150, 105, 0.22)' : '#059669',
-                        borderColor: isDark ? '#34d399' : '#059669',
+                        backgroundColor: chartProfit,
+                        borderColor: chartProfit,
                         borderWidth: 2,
+                        borderRadius: isLine ? 0 : 4,
                         tension: 0.25,
-                        fill: isLine,
+                        fill: false,
                     },
                 ],
             },
@@ -717,19 +638,19 @@
                         labels: {
                             color: legendColor,
                             font: {
-                                family: "'JetBrains Mono', monospace",
-                                size: 11,
-                                weight: 'bold',
+                                family: 'Inter, system-ui, sans-serif',
+                                size: 12,
+                                weight: '500',
                             },
                         },
                     },
                     tooltip: {
-                        backgroundColor: isDark ? '#070b14' : '#0B192C',
-                        borderColor: isDark ? '#38bdf8' : '#0B192C',
+                        backgroundColor: surfaceColor,
+                        titleColor: legendColor,
+                        bodyColor: legendColor,
+                        borderColor: gridColor,
                         borderWidth: 1,
-                        cornerRadius: 0,
-                        titleColor: '#FBBF24',
-                        bodyColor: '#ffffff',
+                        cornerRadius: 8,
                         callbacks: {
                             afterBody: (items) => {
                                 if (!items.length) {
@@ -751,7 +672,7 @@
                     x: {
                         ticks: {
                             color: tickColor,
-                            font: { family: "'JetBrains Mono', monospace", size: 11 },
+                            font: { family: 'Inter, system-ui, sans-serif', size: 12 },
                         },
                         grid: { color: gridColor },
                     },
@@ -759,7 +680,7 @@
                         beginAtZero: true,
                         ticks: {
                             color: tickColor,
-                            font: { family: "'JetBrains Mono', monospace", size: 11 },
+                            font: { family: 'Inter, system-ui, sans-serif', size: 12 },
                             callback: (value) => `${value} kWh`,
                         },
                         grid: { color: gridColor },
@@ -782,7 +703,7 @@
             const emptyRow = document.createElement('tr');
             const emptyCell = document.createElement('td');
             emptyCell.colSpan = 5;
-            emptyCell.className = 'px-4 py-6 text-center text-[#64748B]';
+            emptyCell.className = 'text-center ds-muted py-6';
             emptyCell.textContent = 'Tidak ada data periode untuk ditampilkan.';
             emptyRow.appendChild(emptyCell);
             tbody.appendChild(emptyRow);
@@ -791,26 +712,27 @@
 
         chartData.forEach((row) => {
             const tr = document.createElement('tr');
-            tr.className = 'hover:bg-[#F8FAFC]';
 
             const labelTd = document.createElement('td');
-            labelTd.className = 'px-4 py-3 font-mono font-bold text-[#0B192C]';
+            labelTd.className = 'ds-data-md font-semibold';
             labelTd.textContent = row.label;
 
             const baselineTd = document.createElement('td');
-            baselineTd.className = 'px-4 py-3 font-mono font-semibold text-[#B45309]';
+            baselineTd.className = 'text-right ds-data-md ds-muted';
             baselineTd.textContent = `${formatKwh(row.baseline_kwh)} kWh`;
 
             const adaptiveTd = document.createElement('td');
-            adaptiveTd.className = 'px-4 py-3 font-mono font-semibold text-[#059669]';
+            adaptiveTd.className = 'text-right ds-data-md';
+            adaptiveTd.style.color = 'var(--color-success)';
             adaptiveTd.textContent = `${formatKwh(row.adaptive_kwh)} kWh`;
 
             const savedTd = document.createElement('td');
-            savedTd.className = 'px-4 py-3 font-mono font-bold text-[#0B192C]';
+            savedTd.className = 'text-right ds-data-md font-semibold';
             savedTd.textContent = `${formatKwh(row.saved_kwh)} kWh`;
 
             const effTd = document.createElement('td');
-            effTd.className = 'px-4 py-3 text-right font-mono font-bold text-[#C41E22]';
+            effTd.className = 'text-right ds-data-md font-semibold';
+            effTd.style.color = 'var(--color-accent-strong)';
             effTd.textContent = `${formatPercent(row.efficiency_percentage)}%`;
 
             tr.append(labelTd, baselineTd, adaptiveTd, savedTd, effTd);

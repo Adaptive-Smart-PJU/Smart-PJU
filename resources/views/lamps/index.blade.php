@@ -1,127 +1,122 @@
-@extends('layouts.app', ['title' => 'Daftar Data Lampu — Smart-PJU'])
+@extends('layouts.app', ['title' => 'Daftar Data Lampu PJU — Smart-PJU'])
 
 @section('content')
 <div class="flex flex-col gap-6">
-    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b-[1.5px] border-[#0B192C] pb-5">
+    <div class="flex flex-col gap-4 border-b pb-5 md:flex-row md:items-end md:justify-between" style="border-color: var(--color-border);">
         <div>
-            <div class="pju-eyebrow-pill mb-2">
-                KAN-35 • MASTER DATA PERANGKAT
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0B192C]">Daftar &amp; Detail Data Lampu PJU</h1>
-            <p class="mt-1 text-sm text-[#475569]">Informasi kode lampu, lokasi GIS, serta identitas perangkat pengendali terdaftar (KAN-35)</p>
+            <span class="ds-badge ds-badge-warning mb-2">KAN-35 · Inventaris Perangkat PJU</span>
+            <h1 class="ds-headline-lg">Daftar data lampu PJU</h1>
+            <p class="mt-1 ds-body-md ds-muted">Seluruh perangkat lampu terdaftar beserta lokasi koordinat dan status terkini.</p>
         </div>
-
-        <form method="GET" action="{{ route('lamps.index') }}" class="flex w-full sm:w-auto items-center gap-2">
+        <form method="GET" action="{{ route('lamps.index') }}" class="flex flex-wrap items-center gap-2">
+            <label for="lamps-search" class="sr-only">Cari kode, nama, lokasi</label>
             <input
+                id="lamps-search"
                 type="text"
                 name="search"
                 value="{{ $search }}"
-                placeholder="Cari kode, lokasi, ID controller..."
-                class="flex-1 sm:w-64 border-[1.5px] border-[#CBD5E1] bg-white px-3.5 py-2 text-sm text-[#0B192C] placeholder-[#94A3B8] focus:border-[#0B192C] focus:outline-none"
+                placeholder="Cari kode, nama, lokasi..."
+                class="ds-input w-full sm:w-64"
             >
-            <button type="submit" class="bg-[#C41E22] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white hover:bg-[#A3161A] transition cursor-pointer">
-                Cari
-            </button>
+            <button type="submit" class="ds-btn-primary">Cari</button>
+            @if ($search !== '')
+                <a href="{{ route('lamps.index') }}" class="ds-btn-secondary">Reset</a>
+            @endif
         </form>
     </div>
 
     <!-- Mobile Cards: Daftar Lampu -->
     <div class="md:hidden flex flex-col gap-3">
         @forelse ($lamps as $lamp)
-            <div class="border-[1.5px] border-[#0B192C] bg-white p-4 flex flex-col gap-3">
+            <div class="ds-card flex flex-col gap-3">
                 <div class="flex items-start justify-between gap-2">
                     <div>
-                        <div class="font-mono text-sm font-extrabold text-[#0B192C]">{{ $lamp->lamp_code }}</div>
-                        <div class="font-mono text-[11px] text-[#64748B]">{{ $lamp->controller_device_id }}</div>
+                        <div class="ds-data-md font-semibold">{{ $lamp->lamp_code }}</div>
+                        <div class="ds-label-sm ds-muted ds-tnum">ID: {{ $lamp->controller_device_id }}</div>
                     </div>
                     @if (! $lamp->is_active)
-                        <span class="inline-flex border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">NONAKTIF</span>
+                        <span class="ds-badge ds-badge-danger"><span class="ds-dot"></span> Nonaktif</span>
                     @elseif ($lamp->power_status === 'ON')
-                        <span class="inline-flex border border-[#059669] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-bold text-[#059669]">ON ({{ $lamp->intensity_percent }}%)</span>
+                        <span class="ds-badge ds-badge-success"><span class="ds-dot"></span> ON ({{ $lamp->intensity_percent }}%)</span>
                     @else
-                        <span class="inline-flex border border-[#CBD5E1] bg-[#F1F5F9] px-2 py-0.5 font-mono text-[10px] font-bold text-[#475569]">OFF (0%)</span>
+                        <span class="ds-badge ds-badge-neutral"><span class="ds-dot"></span> OFF (0%)</span>
                     @endif
                 </div>
                 <div>
-                    <div class="text-sm font-bold text-[#0B192C]">{{ $lamp->name }}</div>
-                    <div class="text-xs text-[#475569]">{{ $lamp->location }}</div>
+                    <div class="ds-label-md">{{ $lamp->name }}</div>
+                    <div class="ds-body-md ds-muted">{{ $lamp->location }}</div>
                 </div>
-                <div class="grid grid-cols-2 gap-2 border-y border-[#E2E8F0] py-2 text-xs">
+                <div class="grid grid-cols-2 gap-2 border-y py-2.5" style="border-color: var(--color-border);">
                     <div>
-                        <span class="font-mono text-[10px] uppercase text-[#64748B] block">Cahaya (BH1750)</span>
-                        <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} lx</span>
+                        <span class="ds-label-sm ds-muted block">Cahaya (BH1750)</span>
+                        <span class="ds-data-md">{{ $lamp->lux_value }} lx</span>
                     </div>
                     <div>
-                        <span class="font-mono text-[10px] uppercase text-[#64748B] block">Daya / Arus</span>
-                        <span class="font-mono font-bold text-[#C41E22]">{{ $lamp->power_watt }} W</span>
-                        <span class="font-mono text-[11px] text-[#475569]">({{ $lamp->current_ampere }} A)</span>
+                        <span class="ds-label-sm ds-muted block">Daya / Arus</span>
+                        <span class="ds-data-md">{{ $lamp->power_watt }} W ({{ $lamp->current_ampere }} A)</span>
                     </div>
                 </div>
-                <a href="{{ route('lamps.show', $lamp) }}" class="inline-flex w-full items-center justify-center gap-1 border-[1.5px] border-[#0B192C] bg-white px-3 py-2 font-mono text-xs font-bold text-[#0B192C]">
-                    Lihat Detail &rarr;
+                <a href="{{ route('lamps.show', $lamp) }}" class="ds-btn-secondary w-full">
+                    Lihat detail
                 </a>
             </div>
         @empty
-            <div class="border-[1.5px] border-[#0B192C] bg-white p-6 text-center text-sm text-[#64748B]">Tidak ada data lampu yang ditemukan.</div>
+            <div class="ds-card text-center ds-body-md ds-muted">Tidak ada data lampu yang ditemukan.</div>
         @endforelse
     </div>
 
     <!-- Desktop Table: Daftar Lampu -->
-    <div class="hidden md:block overflow-hidden border-[1.5px] border-[#0B192C] bg-white">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="border-b-[1.5px] border-[#0B192C] bg-[#F8FAFC] font-mono text-[11px] uppercase tracking-wider text-[#475569]">
+    <div class="hidden md:block ds-table-wrap">
+        <table class="ds-table">
+            <thead>
+                <tr>
+                    <th>Kode Lampu</th>
+                    <th>Nama &amp; Lokasi</th>
+                    <th>ID Controller</th>
+                    <th>Koordinat GIS</th>
+                    <th>Status &amp; Intensitas</th>
+                    <th class="text-right">Sensor Terkini</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($lamps as $lamp)
                     <tr>
-                        <th class="px-4 py-3.5">Kode Lampu</th>
-                        <th class="px-4 py-3.5">Nama &amp; Lokasi</th>
-                        <th class="px-4 py-3.5">ID Perangkat Pengendali</th>
-                        <th class="px-4 py-3.5">Koordinat GIS</th>
-                        <th class="px-4 py-3.5">Status &amp; Intensitas</th>
-                        <th class="px-4 py-3.5">Sensor Terkini</th>
-                        <th class="px-4 py-3.5 text-right">Aksi</th>
+                        <td class="ds-data-md font-semibold">{{ $lamp->lamp_code }}</td>
+                        <td>
+                            <div class="ds-label-md">{{ $lamp->name }}</div>
+                            <div class="ds-label-sm ds-muted">{{ $lamp->location }}</div>
+                        </td>
+                        <td class="ds-data-md">{{ $lamp->controller_device_id }}</td>
+                        <td class="ds-label-sm ds-muted ds-tnum">
+                            {{ number_format($lamp->latitude, 5) }}, {{ number_format($lamp->longitude, 5) }}
+                        </td>
+                        <td>
+                            @if (! $lamp->is_active)
+                                <span class="ds-badge ds-badge-danger"><span class="ds-dot"></span> NONAKTIF</span>
+                            @elseif ($lamp->power_status === 'ON')
+                                <span class="ds-badge ds-badge-success"><span class="ds-dot"></span> ON ({{ $lamp->intensity_percent }}%)</span>
+                            @else
+                                <span class="ds-badge ds-badge-neutral"><span class="ds-dot"></span> OFF (0%)</span>
+                            @endif
+                        </td>
+                        <td class="text-right ds-tnum">
+                            <div class="ds-label-sm">Lux (BH1750): <span class="font-semibold">{{ $lamp->lux_value }} lx</span></div>
+                            <div class="ds-label-sm ds-muted">Daya: {{ $lamp->power_watt }} W ({{ $lamp->current_ampere }} A)</div>
+                        </td>
+                        <td class="text-right whitespace-nowrap">
+                            <a href="{{ route('lamps.show', $lamp) }}" class="ds-btn-secondary ds-btn-sm">
+                                Lihat detail
+                            </a>
+                        </td>
                     </tr>
-                </thead>
-                <tbody class="divide-y divide-[#E2E8F0]">
-                    @forelse ($lamps as $lamp)
-                        <tr class="hover:bg-[#F8FAFC]">
-                            <td class="px-4 py-3.5 font-mono font-bold text-[#0B192C]">{{ $lamp->lamp_code }}</td>
-                            <td class="px-4 py-3.5">
-                                <div class="font-bold text-[#0B192C]">{{ $lamp->name }}</div>
-                                <div class="text-xs text-[#64748B]">{{ $lamp->location }}</div>
-                            </td>
-                            <td class="px-4 py-3.5 font-mono text-xs font-semibold text-[#0B192C]">{{ $lamp->controller_device_id }}</td>
-                            <td class="px-4 py-3.5 font-mono text-xs text-[#64748B]">
-                                {{ number_format($lamp->latitude, 5) }}, {{ number_format($lamp->longitude, 5) }}
-                            </td>
-                            <td class="px-4 py-3.5">
-                                @if (! $lamp->is_active)
-                                    <span class="inline-flex border border-[#C41E22] bg-[#FEF2F2] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#C41E22]">NONAKTIF</span>
-                                @elseif ($lamp->power_status === 'ON')
-                                    <span class="inline-flex border border-[#059669] bg-[#ECFDF5] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#059669]">
-                                        ON ({{ $lamp->intensity_percent }}%)
-                                    </span>
-                                @else
-                                    <span class="inline-flex border border-[#CBD5E1] bg-[#F1F5F9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#475569]">OFF (0%)</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3.5 text-xs text-[#475569]">
-                                <div>Lux (BH1750): <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} lx</span></div>
-                                <div>Daya: <span class="font-mono font-bold text-[#C41E22]">{{ $lamp->power_watt }} W</span> ({{ $lamp->current_ampere }} A)</div>
-                            </td>
-                            <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                <a href="{{ route('lamps.show', $lamp) }}" class="inline-flex items-center gap-1 whitespace-nowrap border-[1.5px] border-[#0B192C] bg-white px-3 py-1.5 font-mono text-xs font-bold text-[#0B192C] hover:bg-[#0B192C] hover:text-white transition">
-                                    Lihat Detail &rarr;
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="px-4 py-8 text-center text-[#64748B]">Tidak ada data lampu yang ditemukan.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr>
+                        <td colspan="7" class="text-center ds-muted py-8">Tidak ada data lampu yang ditemukan.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 </div>
 @endsection
