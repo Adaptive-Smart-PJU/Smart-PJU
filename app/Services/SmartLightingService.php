@@ -77,11 +77,12 @@ class SmartLightingService
         $this->lastDetectedFaultTicket = null;
         $lamp->loadMissing('operationParameter');
 
-        $luxValue = (float) ($payload['lux_value'] ?? $lamp->lux_value);
         $hasLampLux = array_key_exists('lamp_lux_value', $payload)
             && $payload['lamp_lux_value'] !== null
             && $payload['lamp_lux_value'] !== '';
         $lampLuxValue = $hasLampLux ? (float) $payload['lamp_lux_value'] : null;
+        // Prioritize digital BH1750 (lamp_lux_value) over noisy analog LDR when present.
+        $luxValue = $lampLuxValue ?? (float) ($payload['lux_value'] ?? $lamp->lux_value);
         $activityDetected = (bool) ($payload['activity_detected'] ?? false);
         $voltageVolt = (float) ($payload['voltage_volt'] ?? 220.0);
         $currentAmpere = (float) ($payload['current_ampere'] ?? 0.45);

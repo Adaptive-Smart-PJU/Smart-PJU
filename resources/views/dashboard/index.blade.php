@@ -356,8 +356,8 @@
 
                     <div class="grid grid-cols-3 gap-2 border-y border-[#CBD5E1] py-2 text-[11px]">
                         <div>
-                            <div class="font-mono uppercase text-[#64748B]">Cahaya Sekitar / Lampu</div>
-                            <div class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} lx / {{ $lamp->lamp_lux_value !== null ? $lamp->lamp_lux_value.' lx' : '—' }}</div>
+                            <div class="font-mono uppercase text-[#64748B]">Cahaya (BH1750)</div>
+                            <div class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} lx</div>
                         </div>
                         <div>
                             <div class="font-mono uppercase text-[#64748B]">Aktivitas</div>
@@ -474,8 +474,7 @@
                                 </div>
                             </td>
                             <td class="px-3.5 py-3.5 text-xs">
-                                <div class="text-[#475569]">Sekitar (LDR): <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} Lux</span></div>
-                                <div class="text-[#475569]">Lampu (BH1750): <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lamp_lux_value !== null ? $lamp->lamp_lux_value.' Lux' : '—' }}</span></div>
+                                <div class="text-[#475569]">Cahaya (BH1750): <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} Lux</span></div>
                                 <div class="mt-0.5 text-[#475569]">
                                     Aktivitas:
                                     <span class="{{ $lamp->activity_detected ? 'text-[#059669] font-bold' : 'text-[#B45309] font-semibold' }}">
@@ -1010,8 +1009,7 @@
                     <div style="font-size:12px;"><strong>Koordinat:</strong> ${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
                     <div style="font-size:12px;"><strong>Controller:</strong> ${lamp.controller_device_id}</div>
                     <div style="font-size:12px;"><strong>Status:</strong> ${statusLabel} (${lamp.power_status}, ${lamp.intensity_percent}%)</div>
-                    <div style="font-size:12px;"><strong>Cahaya Sekitar (LDR):</strong> ${lamp.lux_value} Lux</div>
-                    <div style="font-size:12px;"><strong>Cahaya Lampu (BH1750):</strong> ${lamp.lamp_lux_value !== null && lamp.lamp_lux_value !== undefined ? lamp.lamp_lux_value + ' Lux' : '—'}</div>
+                    <div style="font-size:12px;"><strong>Cahaya (BH1750):</strong> ${lamp.lux_value} Lux</div>
                     <div style="font-size:12px;"><strong>Daya:</strong> ${lamp.power_watt} W (${lamp.current_ampere} A)</div>
                     ${faultBadge}
                     <div style="margin-top:8px;padding-top:6px;border-top:1px solid #E2E8F0;">

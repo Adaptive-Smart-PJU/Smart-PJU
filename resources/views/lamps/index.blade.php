@@ -48,8 +48,8 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2 border-y border-[#E2E8F0] py-2 text-xs">
                     <div>
-                        <span class="font-mono text-[10px] uppercase text-[#64748B] block">Sekitar (LDR) / Lampu</span>
-                        <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} lx / {{ $lamp->lamp_lux_value !== null ? $lamp->lamp_lux_value.' lx' : '—' }}</span>
+                        <span class="font-mono text-[10px] uppercase text-[#64748B] block">Cahaya (BH1750)</span>
+                        <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} lx</span>
                     </div>
                     <div>
                         <span class="font-mono text-[10px] uppercase text-[#64748B] block">Daya / Arus</span>
@@ -105,8 +105,7 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3.5 text-xs text-[#475569]">
-                                <div>Sekitar (LDR): <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} lx</span></div>
-                                <div>Lampu (BH1750): <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lamp_lux_value !== null ? $lamp->lamp_lux_value.' lx' : '—' }}</span></div>
+                                <div>Lux (BH1750): <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} lx</span></div>
                                 <div>Daya: <span class="font-mono font-bold text-[#C41E22]">{{ $lamp->power_watt }} W</span> ({{ $lamp->current_ampere }} A)</div>
                             </td>
                             <td class="px-4 py-3.5 text-right whitespace-nowrap">

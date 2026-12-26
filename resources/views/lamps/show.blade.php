@@ -39,7 +39,7 @@
                 </div>
                 <div>
                     <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Sensor Cahaya &amp; Listrik</dt>
-                    <dd class="font-mono text-xs text-[#0B192C] mt-0.5">Sekitar (LDR): {{ $lamp->lux_value }} Lux | Lampu (BH1750): {{ $lamp->lamp_lux_value !== null ? $lamp->lamp_lux_value.' Lux' : '—' }} | {{ $lamp->voltage_volt }} V | {{ $lamp->current_ampere }} A ({{ $lamp->power_watt }} W)</dd>
+                    <dd class="font-mono text-xs text-[#0B192C] mt-0.5">{{ $lamp->lux_value }} Lux (BH1750) | {{ $lamp->voltage_volt }} V | {{ $lamp->current_ampere }} A ({{ $lamp->power_watt }} W)</dd>
                 </div>
             </dl>
         </div>
@@ -88,8 +88,7 @@
                     </div>
                     <div class="font-mono text-[11px] text-[#64748B]">{{ $reading->recorded_at?->format('Y-m-d H:i:s') }}</div>
                     <div class="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-[#475569]">
-                        <span>Sekitar: {{ $reading->lux_value }} lx</span>
-                        <span>Lampu: {{ $reading->lamp_lux_value !== null ? $reading->lamp_lux_value.' lx' : '—' }}</span>
+                        <span>{{ $reading->lux_value }} lx</span>
                         <span>{{ $reading->activity_detected ? 'Ada Aktivitas' : 'Sepi' }}</span>
                         <span>{{ $reading->voltage_volt }} V / {{ $reading->current_ampere }} A / {{ $reading->power_watt }} W</span>
                     </div>
@@ -106,8 +105,7 @@
                     <tr>
                         <th class="px-3 py-2.5">Waktu</th>
                         <th class="px-3 py-2.5">Gateway</th>
-                        <th class="px-3 py-2.5">Sekitar (LDR)</th>
-                        <th class="px-3 py-2.5">Lampu (BH1750)</th>
+                        <th class="px-3 py-2.5">Cahaya (BH1750)</th>
                         <th class="px-3 py-2.5">Aktivitas</th>
                         <th class="px-3 py-2.5">Tegangan / Arus / Daya</th>
                         <th class="px-3 py-2.5">Status &amp; Intensitas</th>
@@ -119,14 +117,13 @@
                             <td class="px-3 py-2.5 font-mono text-xs text-[#64748B]">{{ $reading->recorded_at?->format('Y-m-d H:i:s') }}</td>
                             <td class="px-3 py-2.5 font-mono text-xs font-bold text-[#0B192C]">{{ $reading->gateway_id }}</td>
                             <td class="px-3 py-2.5 font-mono text-xs text-[#0B192C]">{{ $reading->lux_value }} lx</td>
-                            <td class="px-3 py-2.5 font-mono text-xs text-[#0B192C]">{{ $reading->lamp_lux_value !== null ? $reading->lamp_lux_value.' lx' : '—' }}</td>
                             <td class="px-3 py-2.5 text-xs text-[#475569]">{{ $reading->activity_detected ? 'Ada Aktivitas' : 'Tidak Ada' }}</td>
                             <td class="px-3 py-2.5 font-mono text-xs text-[#475569]">{{ $reading->voltage_volt }} V / {{ $reading->current_ampere }} A / {{ $reading->power_watt }} W</td>
                             <td class="px-3 py-2.5 font-mono text-xs font-bold text-[#0B192C]">{{ $reading->power_status }} ({{ $reading->intensity_percent }}%)</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-3 py-4 text-center text-[#64748B]">Belum ada pembacaan sensor.</td>
+                            <td colspan="6" class="px-3 py-4 text-center text-[#64748B]">Belum ada pembacaan sensor.</td>
                         </tr>
                     @endforelse
                 </tbody>
