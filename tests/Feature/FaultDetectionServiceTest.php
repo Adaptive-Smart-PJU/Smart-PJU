@@ -250,4 +250,73 @@ class FaultDetectionServiceTest extends TestCase
         $response->assertRedirect(route('dashboard'));
         $response->assertSessionHas('status', fn (string $status): bool => str_contains($status, $ticket->ticket_code));
     }
+
+    public function test_auto_detected_electrical_fault_ticket_auto_resolves_when_lamp_recovers_normal_current(): void
+    {
+        $lamp = Lamp::factory()->turnedOff()->create([
+            'controller_device_id' => 'CTRL-AUTO-RES-01',
+        ]);
+        OperationParameter::factory()->create([
+            'lamp_id' => $lamp->id,
+            'lux_threshold' => 25.0,
+            'hysteresis_lux' => 15.0,
+        ]);
+
+        $this->postJson(route('api.telemetry.store'), [
+            'controller_device_id' => 'CTRL-AUTO-RES-01',
+            'lux_value' => 5.0,
+            'activity_detected' => true,
+            'voltage_volt' => 220.0,
+            'current_ampere' => 0.0,
+        ])->assertCreated()->assertJsonPath('meta.fault_detected', true);
+
+        $ticket = FaultTicket::query()->sole();
+        $this->assertSame(TicketStatus::Open, $ticket->status);
+
+        $this->postJson(route('api.telemetry.store'), [
+            'controller_device_id' => 'CTRL-AUTO-RES-01',
+            'lux_value' => 5.0,
+            'activity_detected' => true,
+            'voltage_volt' => 220.0,
+            'current_ampere' => 0.221,
+        ])->assertCreated()->assertJsonPath('meta.fault_detected', false);
+
+        $ticket->refresh();
+        $this->assertSame(TicketStatus::Resolved, $ticket->status);
+        $this->assertNotNull($ticket->resolved_at);
+        $this->assertDatabaseHas('ticket_follow_ups', [
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => null,
+            'status_after' => TicketStatus::Resolved->value,
+        ]);
+    }
+
+    public function test_manual_fault_ticket_is_not_auto_resolved_by_normal_telemetry(): void
+    {
+        $pengelola = User::factory()->pengelola()->create();
+        $lamp = Lamp::factory()->turnedOff()->create([
+            'controller_device_id' => 'CTRL-MANUAL-01',
+        ]);
+        OperationParameter::factory()->create([
+            'lamp_id' => $lamp->id,
+            'lux_threshold' => 25.0,
+            'hysteresis_lux' => 15.0,
+        ]);
+
+        $manualTicket = FaultTicket::factory()->open()->create([
+            'lamp_id' => $lamp->id,
+            'reported_by' => $pengelola->id,
+            'fault_type' => FaultType::LampOutage->value,
+        ]);
+
+        $this->postJson(route('api.telemetry.store'), [
+            'controller_device_id' => 'CTRL-MANUAL-01',
+            'lux_value' => 5.0,
+            'activity_detected' => true,
+            'voltage_volt' => 220.0,
+            'current_ampere' => 0.45,
+        ])->assertCreated();
+
+        $this->assertSame(TicketStatus::Open, $manualTicket->fresh()->status);
+    }
 }
