@@ -10,6 +10,7 @@ use App\Http\Resources\LampResource;
 use App\Models\Lamp;
 use App\Models\OperationParameter;
 use App\Services\DeviceConnectivityService;
+use App\Services\WsGatewayPushService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +20,7 @@ class LampController extends Controller
 {
     public function __construct(
         public readonly DeviceConnectivityService $deviceConnectivityService,
+        public readonly WsGatewayPushService $wsGatewayPushService,
     ) {}
 
     /**
@@ -162,6 +164,8 @@ class LampController extends Controller
             'current_ampere' => 0.0,
             'power_watt' => 0.0,
         ]);
+
+        $this->wsGatewayPushService->pushLampCommand($lamp->refresh(), 'deactivate');
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return (new LampResource($lamp->refresh()))->response();

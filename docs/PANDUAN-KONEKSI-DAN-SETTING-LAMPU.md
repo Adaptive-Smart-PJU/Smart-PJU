@@ -9,11 +9,11 @@ Dokumen ini menjelaskan cara kerja koneksi antara node lampu **ESP32-C3 SuperMin
 > **Penting:** Firmware produksi yang terhubung ke website adalah [`firmware/smart_pju_node/smart_pju_node.ino`](../firmware/smart_pju_node/smart_pju_node.ino).  
 > File [`firmware/smart_pju_prototype/smart_pju_prototype.ino`](../firmware/smart_pju_prototype/smart_pju_prototype.ino) adalah *tester* lokal awal yang **tidak** mengirim data ke website.
 
-### Alur Sinkronisasi Dua Arah (`Mode AUTO`)
-Setiap interval kirim (`syncIntervalSec`, default **3 detik**), ESP32-C3 melakukan:
+### Alur Sinkronisasi Dua Arah (`Mode AUTO` — WebSocket WSS + HTTP Fallback)
+Node ESP32-C3 memulai *handshake* WebSocket keluar ke **`wss://smartpjukeld.hbii.my.id/ws?device_id=<Controller_Device_ID>`** (dengan *heartbeat* tiap 20 detik dan *auto-reconnect*). Jika WebSocket sedang terputus, firmware otomatis melakukan *fallback* ke `POST /api/telemetry`.
 
-1. **ESP32 → Website (`POST https://smartpjukeld.hbii.my.id/api/telemetry`)**  
-   Mengirim payload JSON:
+1. **ESP32 → Website (Frame WebSocket `type: "telemetry"` atau `POST /api/telemetry`)**  
+   Mengirim payload JSON tiap `syncIntervalSec` (default **3 detik**):
    - `controller_device_id`: identitas node (harus persis sama dengan yang terdaftar di website, mis. `Prototype-001` atau `CTRL-MESH-001`).
    - `gateway_id`: ID gateway pengirim (default `GW-ESP32-01`).
    - `lux_value`: pembacaan sensor LDR analog KY-018 (`GPIO1`).
@@ -21,11 +21,10 @@ Setiap interval kirim (`syncIntervalSec`, default **3 detik**), ESP32-C3 melakuk
    - `activity_detected`: pembacaan sensor gerak **HC-SR501 PIR** (`GPIO3`) dengan *retriggerable hold timer* (default **15 detik**) agar lampu tidak berkedip saat ada aktivitas.
    - `voltage_volt` (`220.00`), `current_ampere`, dan `power_watt` dari sensor arus **SCT-013-000** (`GPIO0`, resistor *burden* 56 Ω).
 
-2. **Website → ESP32 (Response HTTP `201 Created`)**  
-   Laravel memproses aturan **KAN-44** (ON/OFF histeresis), **KAN-45** (dimming PWM adaptif), dan **KAN-46** (deteksi gangguan arus otomatis), lalu mengembalikan:
-   - `power_status`: `"ON"` atau `"OFF"`
-   - `intensity_percent`: `0`–`100`
-   - `meta.fault_detected` & `meta.fault_ticket.ticket_code`: otomatis membuka tiket gangguan jika lampu diperintahkan `ON` namun arus `< 0.05 A`.
+2. **Website → ESP32 (Push Instan via WebSocket `type: "command"`)**  
+   - Setiap telemetri langsung dibalas dengan `power_status` (`ON`/`OFF`), `intensity_percent` (`0–100`), serta `fault_detected` (otomatis buka tiket gangguan jika lampu ON namun arus `< 0.05 A`).
+   - **Kendali Instan dari Web:** Saat Pengelola menekan tombol *Kendali Cepat*, menonaktifkan lampu, atau mengubah parameter di Dashboard, Laravel langsung menembak Node.js WebSocket Gateway (`127.0.0.1:8081/push`) sehingga perintah langsung terkirim ke ESP32 tanpa menunggu siklus 3 detik.
+   - **Deteksi `OFFLINE` Seketika (KAN-47):** Jika koneksi WebSocket ESP32 terputus, Gateway langsung memanggil `POST /api/devices/offline` sehingga status lampu di Dashboard seketika berubah menjadi `OFFLINE`.
 
 3. **Eksekusi Dimmer di Lampu**  
    Jika ESP32 berada di **Mode AUTO**, nilai `power_status` dan `intensity_percent` dari response server langsung diterapkan ke modul **RobotDyn AC Dimmer** (`GPIO4` Zero-Cross / `GPIO5` PSM) menggunakan *hardware timer* 50 µs.

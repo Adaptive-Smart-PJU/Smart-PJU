@@ -11,13 +11,16 @@ use App\Http\Resources\LampResource;
 use App\Http\Resources\SensorReadingResource;
 use App\Models\Lamp;
 use App\Services\SmartLightingService;
+use App\Services\WsGatewayPushService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class TelemetryController extends Controller
 {
     public function __construct(
         public readonly SmartLightingService $lightingService,
+        public readonly WsGatewayPushService $wsGatewayPushService,
     ) {}
 
     /**
@@ -82,6 +85,8 @@ class TelemetryController extends Controller
             $requestedStatus !== null ? (string) $requestedStatus : null,
         );
 
+        $this->wsGatewayPushService->pushLampCommand($updatedLamp, 'power_status');
+
         if ($request->expectsJson() || $request->is('api/*')) {
             return (new LampResource($updatedLamp->load('operationParameter')))->response();
         }
@@ -106,11 +111,40 @@ class TelemetryController extends Controller
             $requestedIntensity !== null ? (int) $requestedIntensity : null,
         );
 
+        $this->wsGatewayPushService->pushLampCommand($updatedLamp, 'intensity');
+
         if ($request->expectsJson() || $request->is('api/*')) {
             return (new LampResource($updatedLamp->load('operationParameter')))->response();
         }
 
         return redirect()->route('dashboard')
             ->with('status', "Intensitas adaptif lampu {$updatedLamp->lamp_code} diatur ke {$updatedLamp->intensity_percent}%.");
+    }
+
+    /**
+     * Mark a lamp OFFLINE immediately when its WebSocket connection closes (KAN-47).
+     */
+    public function markOffline(Request $request): JsonResponse
+    {
+        $secret = trim((string) config('services.ws_gateway.secret', ''));
+        if ($secret !== '' && ! hash_equals($secret, (string) $request->header('X-WS-Secret', ''))) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
+        $validated = $request->validate([
+            'controller_device_id' => ['required', 'string', 'exists:lamps,controller_device_id'],
+        ]);
+
+        $lamp = Lamp::query()
+            ->where('controller_device_id', (string) $validated['controller_device_id'])
+            ->firstOrFail();
+
+        $lamp->update(['connectivity_status' => 'OFFLINE']);
+
+        return response()->json([
+            'ok' => true,
+            'controller_device_id' => $lamp->controller_device_id,
+            'connectivity_status' => $lamp->connectivity_status,
+        ]);
     }
 }

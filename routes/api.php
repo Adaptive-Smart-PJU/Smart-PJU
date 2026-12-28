@@ -18,5 +18,6 @@ Route::get('/operation-parameters', [OperationParameterController::class, 'index
 Route::get('/operation-parameters/{operationParameter}', [OperationParameterController::class, 'show'])->name('api.operation-parameters.show');
 
 Route::post('/telemetry', [TelemetryController::class, 'store'])->name('api.telemetry.store');
+Route::post('/devices/offline', [TelemetryController::class, 'markOffline'])->name('api.devices.offline');
 Route::patch('/lamps/{lamp}/power-status', [TelemetryController::class, 'updatePowerStatus'])->name('api.lamps.power-status');
 Route::patch('/lamps/{lamp}/intensity', [TelemetryController::class, 'updateIntensity'])->name('api.lamps.intensity');

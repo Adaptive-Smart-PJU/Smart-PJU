@@ -10,6 +10,7 @@ use App\Http\Resources\OperationParameterResource;
 use App\Models\ConfigurationLog;
 use App\Models\OperationParameter;
 use App\Services\SmartLightingService;
+use App\Services\WsGatewayPushService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ class OperationParameterController extends Controller
 {
     public function __construct(
         public readonly SmartLightingService $lightingService,
+        public readonly WsGatewayPushService $wsGatewayPushService,
     ) {}
 
     /**
@@ -120,6 +122,10 @@ class OperationParameterController extends Controller
             $previousValues,
         );
 
+        if ($operationParameter->lamp !== null) {
+            $this->wsGatewayPushService->pushLampCommand($operationParameter->lamp, 'parameter_sync');
+        }
+
         if ($request->expectsJson() || $request->is('api/*')) {
             return (new OperationParameterResource($operationParameter->refresh()))->response();
         }
@@ -148,6 +154,10 @@ class OperationParameterController extends Controller
             $request->user()?->id,
             $previousValues,
         );
+
+        if ($resetParameter->lamp !== null) {
+            $this->wsGatewayPushService->pushLampCommand($resetParameter->lamp, 'parameter_sync');
+        }
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return (new OperationParameterResource($resetParameter))->response();

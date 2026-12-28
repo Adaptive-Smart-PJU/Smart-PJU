@@ -99,6 +99,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | WebSocket IoT Gateway (ESP32 Full-Duplex Bridge)
+    |--------------------------------------------------------------------------
+    */
+
+    'ws_gateway' => [
+        'enabled' => (bool) env('WS_GATEWAY_ENABLED', true),
+        'push_url' => env('WS_GATEWAY_PUSH_URL', 'http://127.0.0.1:8081/push'),
+        'secret' => env('WS_GATEWAY_SECRET', ''),
+        'timeout' => (float) env('WS_GATEWAY_TIMEOUT', 1.5),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Energy Recapitulation (KAN-56 / KF-13)
     |--------------------------------------------------------------------------
     |
