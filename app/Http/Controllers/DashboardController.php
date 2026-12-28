@@ -8,6 +8,7 @@ use App\Http\Resources\LampResource;
 use App\Models\Lamp;
 use App\Models\OperationParameter;
 use App\Models\SensorReading;
+use App\Services\DeviceConnectivityService;
 use App\Services\FaultNotificationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,10 +19,12 @@ class DashboardController extends Controller
 {
     public function __construct(
         public readonly FaultNotificationService $faultNotificationService,
+        public readonly DeviceConnectivityService $deviceConnectivityService,
     ) {}
 
     public function index(Request $request): View
     {
+        $this->deviceConnectivityService->markStaleLampsOffline();
         $search = $request->string('search')->trim()->toString();
 
         $lampsQuery = Lamp::query()
@@ -67,6 +70,7 @@ class DashboardController extends Controller
             'lamps_on' => $allLamps->where('power_status', 'ON')->count(),
             'lamps_dimmed' => $allLamps->where('power_status', 'ON')->where('intensity_percent', '<', 100)->count(),
             'lamps_online' => $allLamps->where('connectivity_status', 'ONLINE')->count(),
+            'lamps_offline' => $allLamps->where('connectivity_status', 'OFFLINE')->count(),
             'total_power_watt' => round((float) $allLamps->sum('power_watt'), 2),
         ];
 
@@ -95,6 +99,8 @@ class DashboardController extends Controller
      */
     public function monitoringStatus(): JsonResponse
     {
+        $this->deviceConnectivityService->markStaleLampsOffline();
+
         $lamps = Lamp::query()
             ->with(['operationParameter', 'latestReading'])
             ->withCount(['faultTickets as unresolved_fault_tickets_count' => fn ($query) => $query->unresolved()])
@@ -108,6 +114,8 @@ class DashboardController extends Controller
                 'total_lamps' => $lamps->count(),
                 'active_lamps' => $lamps->where('is_active', true)->count(),
                 'lamps_on' => $lamps->where('power_status', 'ON')->count(),
+                'lamps_online' => $lamps->where('connectivity_status', 'ONLINE')->count(),
+                'lamps_offline' => $lamps->where('connectivity_status', 'OFFLINE')->count(),
                 'total_power_watt' => round((float) $lamps->sum('power_watt'), 2),
                 'timestamp' => now()->toIso8601String(),
             ],

@@ -41,6 +41,9 @@
                     @else
                         <span class="inline-flex border border-[#CBD5E1] bg-[#F1F5F9] px-2 py-0.5 font-mono text-[10px] font-bold text-[#475569]">OFF (0%)</span>
                     @endif
+                    @if ($lamp->connectivity_status === 'OFFLINE')
+                        <span class="inline-flex border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">OFFLINE</span>
+                    @endif
                 </div>
                 <div>
                     <div class="text-sm font-bold text-[#0B192C]">{{ $lamp->name }}</div>
@@ -102,6 +105,15 @@
                                     </span>
                                 @else
                                     <span class="inline-flex border border-[#CBD5E1] bg-[#F1F5F9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#475569]">OFF (0%)</span>
+                                @endif
+                                @if ($lamp->connectivity_status === 'OFFLINE')
+                                    <div class="mt-1">
+                                        <span class="inline-flex border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">OFFLINE</span>
+                                    </div>
+                                @else
+                                    <div class="mt-1">
+                                        <span class="inline-flex border border-[#059669] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-bold text-[#059669]">ONLINE</span>
+                                    </div>
                                 @endif
                             </td>
                             <td class="px-4 py-3.5 text-xs text-[#475569]">

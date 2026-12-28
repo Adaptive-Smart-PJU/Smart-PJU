@@ -378,4 +378,152 @@ class TicketFollowUpControllerTest extends TestCase
             ->assertDontSee('btn-delete-follow-up-'.$resolvedFollowUp->id)
             ->assertDontSee('btn-delete-follow-up-mobile-'.$resolvedFollowUp->id);
     }
+
+    public function test_teknisi_resolves_fault_ticket_with_optional_resolution_note(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $ticket = FaultTicket::factory()->inProgress()->create([
+            'assigned_to' => null,
+            'resolved_at' => null,
+        ]);
+
+        $response = $this->actingAs($teknisi)->patch(
+            route('fault-tickets.status.update', $ticket),
+            [
+                'status' => TicketStatus::Resolved->value,
+                'resolution_note' => 'Lampu sudah menyala normal 0.45 A setelah penggantian driver.',
+            ],
+        );
+
+        $response->assertRedirect(route('fault-tickets.show', $ticket))
+            ->assertSessionHas('status');
+
+        $ticket->refresh();
+        $this->assertSame(TicketStatus::Resolved, $ticket->status);
+        $this->assertNotNull($ticket->resolved_at);
+        $this->assertSame($teknisi->id, $ticket->assigned_to);
+
+        $this->assertDatabaseHas('ticket_follow_ups', [
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => $teknisi->id,
+            'inspection_result' => 'Lampu sudah menyala normal 0.45 A setelah penggantian driver.',
+            'status_after' => TicketStatus::Resolved->value,
+        ]);
+    }
+
+    public function test_teknisi_reopens_resolved_fault_ticket_to_in_progress(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $ticket = FaultTicket::factory()->resolved()->create([
+            'assigned_to' => $teknisi->id,
+        ]);
+
+        $this->actingAs($teknisi)->patch(
+            route('fault-tickets.status.update', $ticket),
+            ['status' => TicketStatus::InProgress->value],
+        )->assertRedirect(route('fault-tickets.show', $ticket));
+
+        $ticket->refresh();
+        $this->assertSame(TicketStatus::InProgress, $ticket->status);
+        $this->assertNull($ticket->resolved_at);
+    }
+
+    public function test_teknisi_updates_own_follow_up_note_and_can_mark_ticket_resolved(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $ticket = FaultTicket::factory()->inProgress()->create([
+            'assigned_to' => $teknisi->id,
+        ]);
+        $followUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => $teknisi->id,
+            'inspection_result' => 'Catatan awal.',
+        ]);
+
+        $response = $this->actingAs($teknisi)->put(
+            route('fault-tickets.follow-ups.update', [$ticket, $followUp]),
+            [
+                'inspection_result' => 'Driver LED diganti dan diuji normal.',
+                'repair_action' => 'Ganti driver LED 50W',
+                'replaced_components' => 'Driver LED 50W',
+                'inspected_at' => now()->subMinutes(5)->format('Y-m-d H:i:s'),
+                'status_after' => TicketStatus::Resolved->value,
+            ],
+        );
+
+        $response->assertRedirect(route('fault-tickets.show', $ticket))
+            ->assertSessionHas('status', 'Catatan tindak lanjut berhasil diperbarui.');
+
+        $followUp->refresh();
+        $this->assertSame('Driver LED diganti dan diuji normal.', $followUp->inspection_result);
+        $this->assertSame('Ganti driver LED 50W', $followUp->repair_action);
+        $this->assertSame('Driver LED 50W', $followUp->replaced_components);
+        $this->assertSame(TicketStatus::Resolved, $followUp->status_after);
+
+        $ticket->refresh();
+        $this->assertSame(TicketStatus::Resolved, $ticket->status);
+        $this->assertNotNull($ticket->resolved_at);
+    }
+
+    public function test_teknisi_cannot_update_another_technicians_follow_up_note(): void
+    {
+        $author = User::factory()->teknisi()->create();
+        $other = User::factory()->teknisi()->create();
+        $ticket = FaultTicket::factory()->inProgress()->create();
+        $followUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => $author->id,
+            'inspection_result' => 'Catatan asli.',
+        ]);
+
+        $this->actingAs($other)->put(
+            route('fault-tickets.follow-ups.update', [$ticket, $followUp]),
+            [
+                'inspection_result' => 'Diubah orang lain.',
+                'inspected_at' => now()->format('Y-m-d H:i:s'),
+            ],
+        )->assertForbidden();
+
+        $this->assertSame('Catatan asli.', $followUp->fresh()->inspection_result);
+    }
+
+    public function test_pengelola_and_guest_cannot_update_ticket_status_or_follow_up(): void
+    {
+        $pengelola = User::factory()->pengelola()->create();
+        $ticket = FaultTicket::factory()->open()->create();
+        $followUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+        ]);
+
+        $this->patch(route('fault-tickets.status.update', $ticket), [
+            'status' => TicketStatus::Resolved->value,
+        ])->assertRedirect(route('login'));
+
+        $this->actingAs($pengelola)->patch(route('fault-tickets.status.update', $ticket), [
+            'status' => TicketStatus::Resolved->value,
+        ])->assertForbidden();
+
+        $this->actingAs($pengelola)->put(route('fault-tickets.follow-ups.update', [$ticket, $followUp]), [
+            'inspection_result' => 'Tidak diizinkan',
+            'inspected_at' => now()->format('Y-m-d H:i:s'),
+        ])->assertForbidden();
+    }
+
+    public function test_show_page_displays_resolve_and_edit_follow_up_controls(): void
+    {
+        $teknisi = User::factory()->teknisi()->create();
+        $ticket = FaultTicket::factory()->inProgress()->create([
+            'assigned_to' => $teknisi->id,
+        ]);
+        $followUp = TicketFollowUp::factory()->create([
+            'fault_ticket_id' => $ticket->id,
+            'technician_id' => $teknisi->id,
+        ]);
+
+        $this->actingAs($teknisi)->get(route('fault-tickets.show', $ticket))
+            ->assertOk()
+            ->assertSee('btn-resolve-ticket')
+            ->assertSee('btn-update-ticket-status')
+            ->assertSee('btn-edit-follow-up-'.$followUp->id);
+    }
 }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Enums\TicketStatus;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreTicketFollowUpRequest extends FormRequest
 {
@@ -29,6 +31,10 @@ class StoreTicketFollowUpRequest extends FormRequest
             'repair_action' => ['nullable', 'string', 'max:5000'],
             'replaced_components' => ['nullable', 'string', 'max:500'],
             'inspected_at' => ['required', 'date', 'before_or_equal:now'],
+            'status_after' => [
+                'nullable',
+                Rule::in([TicketStatus::InProgress->value, TicketStatus::Resolved->value]),
+            ],
         ];
     }
 

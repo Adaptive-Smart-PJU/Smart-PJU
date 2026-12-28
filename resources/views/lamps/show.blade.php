@@ -8,9 +8,14 @@
             <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold text-[#0B192C]">{{ $lamp->name }} ({{ $lamp->lamp_code }})</h1>
             <p class="text-sm text-[#475569]">{{ $lamp->location }}</p>
         </div>
-        <span class="border-[1.5px] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider {{ $lamp->is_active ? 'bg-[#ECFDF5] text-[#059669] border-[#059669]' : 'bg-[#FEF2F2] text-[#C41E22] border-[#C41E22]' }}">
-            {{ $lamp->is_active ? 'PERANGKAT AKTIF' : 'PERANGKAT NONAKTIF' }}
-        </span>
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="border-[1.5px] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider {{ $lamp->connectivity_status === 'OFFLINE' ? 'bg-[#FEF2F2] text-[#C41E22] border-[#C41E22]' : 'bg-[#ECFDF5] text-[#059669] border-[#059669]' }}">
+                {{ $lamp->connectivity_status }}
+            </span>
+            <span class="border-[1.5px] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider {{ $lamp->is_active ? 'bg-[#ECFDF5] text-[#059669] border-[#059669]' : 'bg-[#FEF2F2] text-[#C41E22] border-[#C41E22]' }}">
+                {{ $lamp->is_active ? 'PERANGKAT AKTIF' : 'PERANGKAT NONAKTIF' }}
+            </span>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">

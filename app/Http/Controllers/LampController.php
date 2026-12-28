@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateLampRequest;
 use App\Http\Resources\LampResource;
 use App\Models\Lamp;
 use App\Models\OperationParameter;
+use App\Services\DeviceConnectivityService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -16,11 +17,16 @@ use Illuminate\Http\Request;
 
 class LampController extends Controller
 {
+    public function __construct(
+        public readonly DeviceConnectivityService $deviceConnectivityService,
+    ) {}
+
     /**
      * List all lamps with search support (KAN-35).
      */
     public function index(Request $request): View|JsonResponse
     {
+        $this->deviceConnectivityService->markStaleLampsOffline();
         $search = $request->string('search')->trim()->toString();
 
         $query = Lamp::query()

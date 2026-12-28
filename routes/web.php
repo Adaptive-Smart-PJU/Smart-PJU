@@ -50,7 +50,11 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/fault-notifications/data', [FaultNotificationController::class, 'data'])->name('fault-notifications.data');
         Route::get('/fault-tickets', [TicketFollowUpController::class, 'index'])->name('fault-tickets.index');
         Route::get('/fault-tickets/{faultTicket}', [TicketFollowUpController::class, 'show'])->name('fault-tickets.show');
+        Route::patch('/fault-tickets/{faultTicket}/status', [TicketFollowUpController::class, 'updateStatus'])->name('fault-tickets.status.update');
         Route::post('/fault-tickets/{faultTicket}/follow-ups', [TicketFollowUpController::class, 'store'])->name('fault-tickets.follow-ups.store');
+        Route::match(['put', 'patch'], '/fault-tickets/{faultTicket}/follow-ups/{followUp}', [TicketFollowUpController::class, 'update'])
+            ->scopeBindings()
+            ->name('fault-tickets.follow-ups.update');
         Route::delete('/fault-tickets/{faultTicket}/follow-ups/{followUp}', [TicketFollowUpController::class, 'destroy'])
             ->scopeBindings()
             ->name('fault-tickets.follow-ups.destroy');

@@ -85,6 +85,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Device Connectivity Timeout (KAN-47 / KF-08)
+    |--------------------------------------------------------------------------
+    |
+    | Duration (in minutes) without telemetry before an active lamp node is
+    | automatically marked as OFFLINE.
+    |
+    */
+
+    'device_connectivity' => [
+        'offline_timeout_minutes' => (int) env('DEVICE_OFFLINE_TIMEOUT_MINUTES', 5),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Energy Recapitulation (KAN-56 / KF-13)
     |--------------------------------------------------------------------------
     |

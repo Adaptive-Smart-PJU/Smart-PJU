@@ -83,6 +83,9 @@
             </div>
             <div class="mt-1 text-[11px] sm:text-xs text-[#475569]">
                 <span class="font-bold text-[#0B192C]">{{ $stats['lamps_online'] }}</span> node online
+                @if (($stats['lamps_offline'] ?? 0) > 0)
+                    · <span class="font-bold text-[#C41E22]">{{ $stats['lamps_offline'] }} offline</span>
+                @endif
             </div>
         </div>
     </div>
@@ -346,6 +349,11 @@
                             @if (($lamp->unresolved_fault_tickets_count ?? 0) > 0)
                                 <span class="inline-flex bg-[#C41E22] px-2 py-0.5 font-mono text-[10px] font-bold text-white">GANGGUAN ({{ $lamp->unresolved_fault_tickets_count }})</span>
                             @endif
+                            @if ($lamp->connectivity_status === 'OFFLINE')
+                                <span class="inline-flex border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">OFFLINE</span>
+                            @else
+                                <span class="inline-flex border border-[#059669] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-bold text-[#059669]">ONLINE</span>
+                            @endif
                         </div>
                     </div>
 
@@ -469,6 +477,17 @@
                                         </span>
                                     </div>
                                 @endif
+                                <div class="mt-1">
+                                    @if ($lamp->connectivity_status === 'OFFLINE')
+                                        <span class="inline-flex items-center border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">
+                                            OFFLINE
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center border border-[#059669] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-bold text-[#059669]">
+                                            ONLINE
+                                        </span>
+                                    @endif
+                                </div>
                                 <div class="mt-1 font-mono text-[11px] text-[#64748B]">
                                     Mode: <span class="font-bold text-[#0B192C]">{{ $lamp->operation_mode }}</span>
                                 </div>

@@ -205,12 +205,12 @@ class EnergyRecapControllerTest extends TestCase
         $teknisi = User::factory()->teknisi()->create();
         $recap = EnergyRecap::factory()->create();
 
+        $this->deleteJson(route('energy-recaps.destroy', $recap))
+            ->assertUnauthorized();
+
         $this->actingAs($teknisi)
             ->deleteJson(route('energy-recaps.destroy', $recap))
             ->assertForbidden();
-
-        $this->deleteJson(route('energy-recaps.destroy', $recap))
-            ->assertUnauthorized();
 
         $this->assertDatabaseHas('energy_recaps', ['id' => $recap->id]);
     }
