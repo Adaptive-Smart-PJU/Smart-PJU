@@ -114,6 +114,7 @@ class DashboardController extends Controller
                 'total_lamps' => $lamps->count(),
                 'active_lamps' => $lamps->where('is_active', true)->count(),
                 'lamps_on' => $lamps->where('power_status', 'ON')->count(),
+                'lamps_dimmed' => $lamps->where('power_status', 'ON')->where('intensity_percent', '<', 100)->count(),
                 'lamps_online' => $lamps->where('connectivity_status', 'ONLINE')->count(),
                 'lamps_offline' => $lamps->where('connectivity_status', 'OFFLINE')->count(),
                 'total_power_watt' => round((float) $lamps->sum('power_watt'), 2),

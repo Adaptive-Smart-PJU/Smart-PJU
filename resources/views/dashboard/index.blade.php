@@ -21,7 +21,7 @@
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 border-[1.5px] border-[#0B192C] bg-white px-3 sm:px-4 py-2.5 font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0B192C] hover:bg-[#F8FAFC] transition cursor-pointer"
             >
                 <span class="h-2 w-2 rounded-full bg-[#059669] animate-pulse"></span>
-                <span>Sinkronisasi Real-Time</span>
+                <span id="realtime-sync-label">Sinkronisasi Real-Time</span>
             </button>
             @if (auth()->user()->isPengelola())
                 <a
@@ -82,10 +82,10 @@
                 <span id="stat-total-watt">{{ number_format($stats['total_power_watt'], 1) }}</span> <span class="text-sm sm:text-lg font-semibold text-[#64748B]">W</span>
             </div>
             <div class="mt-1 text-[11px] sm:text-xs text-[#475569]">
-                <span class="font-bold text-[#0B192C]">{{ $stats['lamps_online'] }}</span> node online
-                @if (($stats['lamps_offline'] ?? 0) > 0)
-                    · <span class="font-bold text-[#C41E22]">{{ $stats['lamps_offline'] }} offline</span>
-                @endif
+                <span id="stat-lamps-online" class="font-bold text-[#0B192C]">{{ $stats['lamps_online'] }}</span> node online
+                <span id="stat-lamps-offline-wrap" class="{{ ($stats['lamps_offline'] ?? 0) > 0 ? '' : 'hidden' }}">
+                    · <span id="stat-lamps-offline" class="font-bold text-[#C41E22]">{{ $stats['lamps_offline'] ?? 0 }} offline</span>
+                </span>
             </div>
         </div>
     </div>
@@ -332,7 +332,7 @@
         <!-- Mobile Cards: Manajemen Data Lampu -->
         <div class="md:hidden flex flex-col gap-3">
             @forelse ($lamps as $lamp)
-                <div class="border-[1.5px] border-[#0B192C] bg-[#F8FAFC] p-3.5 flex flex-col gap-3">
+                <div data-lamp-card="{{ $lamp->id }}" class="border-[1.5px] border-[#0B192C] bg-[#F8FAFC] p-3.5 flex flex-col gap-3">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <div class="font-mono text-sm font-extrabold text-[#0B192C]">{{ $lamp->lamp_code }}</div>
@@ -340,19 +340,17 @@
                         </div>
                         <div class="flex flex-col items-end gap-1">
                             @if (! $lamp->is_active)
-                                <span class="inline-flex border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">NONAKTIF</span>
+                                <span data-field="power-badge" class="inline-flex border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">NONAKTIF</span>
                             @elseif ($lamp->power_status === 'ON')
-                                <span class="inline-flex border px-2 py-0.5 font-mono text-[10px] font-bold {{ $lamp->intensity_percent < 100 ? 'bg-[#FEF3C7] text-[#B45309] border-[#F59E0B]' : 'bg-[#ECFDF5] text-[#059669] border-[#059669]' }}">ON • {{ $lamp->intensity_percent }}%</span>
+                                <span data-field="power-badge" class="inline-flex border px-2 py-0.5 font-mono text-[10px] font-bold {{ $lamp->intensity_percent < 100 ? 'bg-[#FEF3C7] text-[#B45309] border-[#F59E0B]' : 'bg-[#ECFDF5] text-[#059669] border-[#059669]' }}">ON • {{ $lamp->intensity_percent }}%</span>
                             @else
-                                <span class="inline-flex border border-[#CBD5E1] bg-[#F1F5F9] px-2 py-0.5 font-mono text-[10px] font-bold text-[#475569]">OFF • 0%</span>
+                                <span data-field="power-badge" class="inline-flex border border-[#CBD5E1] bg-[#F1F5F9] px-2 py-0.5 font-mono text-[10px] font-bold text-[#475569]">OFF • 0%</span>
                             @endif
-                            @if (($lamp->unresolved_fault_tickets_count ?? 0) > 0)
-                                <span class="inline-flex bg-[#C41E22] px-2 py-0.5 font-mono text-[10px] font-bold text-white">GANGGUAN ({{ $lamp->unresolved_fault_tickets_count }})</span>
-                            @endif
+                            <span data-field="fault-badge" class="{{ ($lamp->unresolved_fault_tickets_count ?? 0) > 0 ? 'inline-flex' : 'hidden' }} bg-[#C41E22] px-2 py-0.5 font-mono text-[10px] font-bold text-white">GANGGUAN ({{ $lamp->unresolved_fault_tickets_count ?? 0 }})</span>
                             @if ($lamp->connectivity_status === 'OFFLINE')
-                                <span class="inline-flex border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">OFFLINE</span>
+                                <span data-field="connectivity-badge" class="inline-flex border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">OFFLINE</span>
                             @else
-                                <span class="inline-flex border border-[#059669] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-bold text-[#059669]">ONLINE</span>
+                                <span data-field="connectivity-badge" class="inline-flex border border-[#059669] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-bold text-[#059669]">ONLINE</span>
                             @endif
                         </div>
                     </div>
@@ -365,15 +363,15 @@
                     <div class="grid grid-cols-3 gap-2 border-y border-[#CBD5E1] py-2 text-[11px]">
                         <div>
                             <div class="font-mono uppercase text-[#64748B]">Cahaya (BH1750)</div>
-                            <div class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} lx</div>
+                            <div data-field="lux" class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} lx</div>
                         </div>
                         <div>
                             <div class="font-mono uppercase text-[#64748B]">Aktivitas</div>
-                            <div class="font-bold {{ $lamp->activity_detected ? 'text-[#059669]' : 'text-[#B45309]' }}">{{ $lamp->activity_detected ? 'Aktif' : 'Sepi' }}</div>
+                            <div data-field="activity" class="font-bold {{ $lamp->activity_detected ? 'text-[#059669]' : 'text-[#B45309]' }}">{{ $lamp->activity_detected ? 'Aktif' : 'Sepi' }}</div>
                         </div>
                         <div>
                             <div class="font-mono uppercase text-[#64748B]">Daya / Arus</div>
-                            <div class="font-mono font-bold text-[#C41E22]">{{ $lamp->power_watt }} W / {{ $lamp->current_ampere }} A</div>
+                            <div data-field="electrical" class="font-mono font-bold text-[#C41E22]">{{ $lamp->power_watt }} W / {{ $lamp->current_ampere }} A</div>
                         </div>
                     </div>
 
@@ -381,16 +379,16 @@
                         <form method="POST" action="{{ route('lamps.power-status', $lamp) }}">
                             @csrf
                             @method('PATCH')
-                            <input type="hidden" name="lux_value" value="{{ $lamp->power_status === 'ON' ? '75' : '10' }}">
-                            <button type="submit" class="w-full border border-[#0B192C] bg-white px-2.5 py-2 font-mono text-[11px] font-bold text-[#0B192C] cursor-pointer">
+                            <input data-field="toggle-power-input" type="hidden" name="lux_value" value="{{ $lamp->power_status === 'ON' ? '75' : '10' }}">
+                            <button data-field="toggle-power-btn" type="submit" class="w-full border border-[#0B192C] bg-white px-2.5 py-2 font-mono text-[11px] font-bold text-[#0B192C] cursor-pointer">
                                 {{ $lamp->power_status === 'ON' ? 'Set Terang (OFF)' : 'Set Gelap (ON)' }}
                             </button>
                         </form>
                         <form method="POST" action="{{ route('lamps.intensity', $lamp) }}">
                             @csrf
                             @method('PATCH')
-                            <input type="hidden" name="activity_detected" value="{{ $lamp->activity_detected ? '0' : '1' }}">
-                            <button type="submit" class="w-full border border-[#CBD5E1] bg-white px-2.5 py-2 font-mono text-[11px] font-bold text-[#0B192C] cursor-pointer">
+                            <input data-field="toggle-intensity-input" type="hidden" name="activity_detected" value="{{ $lamp->activity_detected ? '0' : '1' }}">
+                            <button data-field="toggle-intensity-btn" type="submit" class="w-full border border-[#CBD5E1] bg-white px-2.5 py-2 font-mono text-[11px] font-bold text-[#0B192C] cursor-pointer">
                                 {{ $lamp->activity_detected ? 'Redupkan (Sepi)' : 'Terangkan (Aktif)' }}
                             </button>
                         </form>
@@ -444,7 +442,7 @@
                 </thead>
                 <tbody class="divide-y divide-[#E2E8F0]">
                     @forelse ($lamps as $lamp)
-                        <tr class="hover:bg-[#F8FAFC]">
+                        <tr data-lamp-row="{{ $lamp->id }}" class="hover:bg-[#F8FAFC]">
                             <td class="px-3.5 py-3.5">
                                 <div class="font-mono font-bold text-[#0B192C]">{{ $lamp->lamp_code }}</div>
                                 <div class="font-semibold text-[#0B192C] text-xs">{{ $lamp->name }}</div>
@@ -458,32 +456,30 @@
                             </td>
                             <td class="px-3.5 py-3.5">
                                 @if (! $lamp->is_active)
-                                    <span class="inline-flex items-center border border-[#C41E22] bg-[#FEF2F2] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#C41E22]">
+                                    <span data-field="power-badge" class="inline-flex items-center border border-[#C41E22] bg-[#FEF2F2] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#C41E22]">
                                         NONAKTIF
                                     </span>
                                 @elseif ($lamp->power_status === 'ON')
-                                    <span class="inline-flex items-center border px-2.5 py-0.5 font-mono text-[11px] font-bold {{ $lamp->intensity_percent < 100 ? 'bg-[#FEF3C7] text-[#B45309] border-[#F59E0B]' : 'bg-[#ECFDF5] text-[#059669] border-[#059669]' }}">
+                                    <span data-field="power-badge" class="inline-flex items-center border px-2.5 py-0.5 font-mono text-[11px] font-bold {{ $lamp->intensity_percent < 100 ? 'bg-[#FEF3C7] text-[#B45309] border-[#F59E0B]' : 'bg-[#ECFDF5] text-[#059669] border-[#059669]' }}">
                                         ON • {{ $lamp->intensity_percent }}%
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center border border-[#CBD5E1] bg-[#F1F5F9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#475569]">
+                                    <span data-field="power-badge" class="inline-flex items-center border border-[#CBD5E1] bg-[#F1F5F9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#475569]">
                                         OFF • 0%
                                     </span>
                                 @endif
-                                @if (($lamp->unresolved_fault_tickets_count ?? 0) > 0)
-                                    <div class="mt-1">
-                                        <span class="inline-flex items-center bg-[#C41E22] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                                            GANGGUAN ({{ $lamp->unresolved_fault_tickets_count }})
-                                        </span>
-                                    </div>
-                                @endif
+                                <div class="mt-1 {{ ($lamp->unresolved_fault_tickets_count ?? 0) > 0 ? '' : 'hidden' }}" data-field="fault-wrap">
+                                    <span data-field="fault-badge" class="inline-flex items-center bg-[#C41E22] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                                        GANGGUAN ({{ $lamp->unresolved_fault_tickets_count ?? 0 }})
+                                    </span>
+                                </div>
                                 <div class="mt-1">
                                     @if ($lamp->connectivity_status === 'OFFLINE')
-                                        <span class="inline-flex items-center border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">
+                                        <span data-field="connectivity-badge" class="inline-flex items-center border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]">
                                             OFFLINE
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center border border-[#059669] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-bold text-[#059669]">
+                                        <span data-field="connectivity-badge" class="inline-flex items-center border border-[#059669] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-bold text-[#059669]">
                                             ONLINE
                                         </span>
                                     @endif
@@ -493,18 +489,18 @@
                                 </div>
                             </td>
                             <td class="px-3.5 py-3.5 text-xs">
-                                <div class="text-[#475569]">Cahaya (BH1750): <span class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} Lux</span></div>
+                                <div class="text-[#475569]">Cahaya (BH1750): <span data-field="lux" class="font-mono font-bold text-[#0B192C]">{{ $lamp->lux_value }} Lux</span></div>
                                 <div class="mt-0.5 text-[#475569]">
                                     Aktivitas:
-                                    <span class="{{ $lamp->activity_detected ? 'text-[#059669] font-bold' : 'text-[#B45309] font-semibold' }}">
+                                    <span data-field="activity" class="{{ $lamp->activity_detected ? 'text-[#059669] font-bold' : 'text-[#B45309] font-semibold' }}">
                                         {{ $lamp->activity_detected ? 'Terdeteksi (100%)' : 'Sepi (Redup)' }}
                                     </span>
                                 </div>
                             </td>
                             <td class="px-3.5 py-3.5 text-xs">
-                                <div class="font-mono text-[#0B192C]">{{ $lamp->voltage_volt }} V • {{ $lamp->current_ampere }} A</div>
-                                <div class="font-mono font-bold text-[#C41E22]">{{ $lamp->power_watt }} W</div>
-                                <div class="text-[11px] text-[#64748B]">
+                                <div data-field="electrical" class="font-mono text-[#0B192C]">{{ $lamp->voltage_volt }} V • {{ $lamp->current_ampere }} A</div>
+                                <div data-field="power-watt" class="font-mono font-bold text-[#C41E22]">{{ $lamp->power_watt }} W</div>
+                                <div data-field="last-seen" class="text-[11px] text-[#64748B]">
                                     Update: {{ $lamp->last_seen_at ? $lamp->last_seen_at->diffForHumans() : 'Belum ada' }}
                                 </div>
                             </td>
@@ -514,8 +510,8 @@
                                     <form method="POST" action="{{ route('lamps.power-status', $lamp) }}">
                                         @csrf
                                         @method('PATCH')
-                                        <input type="hidden" name="lux_value" value="{{ $lamp->power_status === 'ON' ? '75' : '10' }}">
-                                        <button type="submit" class="border border-[#0B192C] bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#0B192C] hover:bg-[#FBBF24] transition cursor-pointer" title="Simulasi perubahan ambang cahaya KAN-44">
+                                        <input data-field="toggle-power-input" type="hidden" name="lux_value" value="{{ $lamp->power_status === 'ON' ? '75' : '10' }}">
+                                        <button data-field="toggle-power-btn" type="submit" class="border border-[#0B192C] bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-[#0B192C] hover:bg-[#FBBF24] transition cursor-pointer" title="Simulasi perubahan ambang cahaya KAN-44">
                                             {{ $lamp->power_status === 'ON' ? 'Set Terang (OFF)' : 'Set Gelap (ON)' }}
                                         </button>
                                     </form>
@@ -524,8 +520,8 @@
                                     <form method="POST" action="{{ route('lamps.intensity', $lamp) }}">
                                         @csrf
                                         @method('PATCH')
-                                        <input type="hidden" name="activity_detected" value="{{ $lamp->activity_detected ? '0' : '1' }}">
-                                        <button type="submit" class="border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1 font-mono text-[11px] font-bold text-[#0B192C] hover:border-[#0B192C] transition cursor-pointer" title="Simulasi deteksi aktivitas adaptif KAN-45">
+                                        <input data-field="toggle-intensity-input" type="hidden" name="activity_detected" value="{{ $lamp->activity_detected ? '0' : '1' }}">
+                                        <button data-field="toggle-intensity-btn" type="submit" class="border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1 font-mono text-[11px] font-bold text-[#0B192C] hover:border-[#0B192C] transition cursor-pointer" title="Simulasi deteksi aktivitas adaptif KAN-45">
                                             {{ $lamp->activity_detected ? 'Redupkan (Sepi)' : 'Terangkan (Aktif)' }}
                                         </button>
                                     </form>
@@ -1047,7 +1043,117 @@
         }
     }
 
+    let isRefreshingMonitoring = false;
+    let dashboardWs = null;
+    let wsRefreshTimer = null;
+
+    function updateLampDomInPlace(lamps) {
+        lamps.forEach((lamp) => {
+            const containers = document.querySelectorAll(`[data-lamp-row="${lamp.id}"], [data-lamp-card="${lamp.id}"]`);
+            containers.forEach((el) => {
+                const isCard = el.hasAttribute('data-lamp-card');
+                const pad = isCard ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]';
+
+                const powerBadge = el.querySelector('[data-field="power-badge"]');
+                if (powerBadge) {
+                    if (!lamp.is_active) {
+                        powerBadge.className = `inline-flex items-center border border-[#C41E22] bg-[#FEF2F2] ${pad} font-mono font-bold text-[#C41E22]`;
+                        powerBadge.textContent = 'NONAKTIF';
+                    } else if (lamp.power_status === 'ON') {
+                        const tone = lamp.intensity_percent < 100
+                            ? 'bg-[#FEF3C7] text-[#B45309] border-[#F59E0B]'
+                            : 'bg-[#ECFDF5] text-[#059669] border-[#059669]';
+                        powerBadge.className = `inline-flex items-center border ${tone} ${pad} font-mono font-bold`;
+                        powerBadge.textContent = `ON • ${lamp.intensity_percent}%`;
+                    } else {
+                        powerBadge.className = `inline-flex items-center border border-[#CBD5E1] bg-[#F1F5F9] ${pad} font-mono font-bold text-[#475569]`;
+                        powerBadge.textContent = 'OFF • 0%';
+                    }
+                }
+
+                const faults = Number(lamp.unresolved_fault_tickets_count ?? 0);
+                const faultWrap = el.querySelector('[data-field="fault-wrap"]');
+                const faultBadge = el.querySelector('[data-field="fault-badge"]');
+                if (faultBadge) {
+                    faultBadge.textContent = `GANGGUAN (${faults})`;
+                    if (isCard) {
+                        faultBadge.classList.toggle('hidden', faults <= 0);
+                        faultBadge.classList.toggle('inline-flex', faults > 0);
+                    }
+                }
+                if (faultWrap) {
+                    faultWrap.classList.toggle('hidden', faults <= 0);
+                }
+
+                const connBadge = el.querySelector('[data-field="connectivity-badge"]');
+                if (connBadge) {
+                    const isOffline = lamp.connectivity_status === 'OFFLINE';
+                    connBadge.className = isOffline
+                        ? 'inline-flex items-center border border-[#C41E22] bg-[#FEF2F2] px-2 py-0.5 font-mono text-[10px] font-bold text-[#C41E22]'
+                        : 'inline-flex items-center border border-[#059669] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-bold text-[#059669]';
+                    connBadge.textContent = isOffline ? 'OFFLINE' : 'ONLINE';
+                }
+
+                const luxEl = el.querySelector('[data-field="lux"]');
+                if (luxEl) {
+                    luxEl.textContent = `${lamp.lux_value} ${isCard ? 'lx' : 'Lux'}`;
+                }
+
+                const actEl = el.querySelector('[data-field="activity"]');
+                if (actEl) {
+                    const active = Boolean(lamp.activity_detected);
+                    actEl.className = active ? 'text-[#059669] font-bold' : 'text-[#B45309] font-semibold';
+                    actEl.textContent = isCard
+                        ? (active ? 'Aktif' : 'Sepi')
+                        : (active ? 'Terdeteksi (100%)' : 'Sepi (Redup)');
+                }
+
+                const elecEl = el.querySelector('[data-field="electrical"]');
+                if (elecEl) {
+                    elecEl.textContent = isCard
+                        ? `${lamp.power_watt} W / ${lamp.current_ampere} A`
+                        : `${lamp.voltage_volt} V • ${lamp.current_ampere} A`;
+                }
+
+                const wattEl = el.querySelector('[data-field="power-watt"]');
+                if (wattEl) {
+                    wattEl.textContent = `${lamp.power_watt} W`;
+                }
+
+                const seenEl = el.querySelector('[data-field="last-seen"]');
+                if (seenEl) {
+                    if (lamp.last_seen_at) {
+                        const dt = new Date(lamp.last_seen_at);
+                        seenEl.textContent = `Update: ${dt.toLocaleTimeString('id-ID')}`;
+                    } else {
+                        seenEl.textContent = 'Update: Belum ada';
+                    }
+                }
+
+                const pwrInput = el.querySelector('[data-field="toggle-power-input"]');
+                const pwrBtn = el.querySelector('[data-field="toggle-power-btn"]');
+                if (pwrInput && pwrBtn) {
+                    const isOn = lamp.power_status === 'ON';
+                    pwrInput.value = isOn ? '75' : '10';
+                    pwrBtn.textContent = isOn ? 'Set Terang (OFF)' : 'Set Gelap (ON)';
+                }
+
+                const intInput = el.querySelector('[data-field="toggle-intensity-input"]');
+                const intBtn = el.querySelector('[data-field="toggle-intensity-btn"]');
+                if (intInput && intBtn) {
+                    const act = Boolean(lamp.activity_detected);
+                    intInput.value = act ? '0' : '1';
+                    intBtn.textContent = act ? 'Redupkan (Sepi)' : 'Terangkan (Aktif)';
+                }
+            });
+        });
+    }
+
     async function refreshRealtimeMonitoring() {
+        if (isRefreshingMonitoring) {
+            return;
+        }
+        isRefreshingMonitoring = true;
         try {
             const response = await fetch('{{ route("monitoring.status") }}', {
                 headers: { 'Accept': 'application/json' }
@@ -1060,14 +1166,77 @@
                 document.getElementById('stat-total-lamps').textContent = payload.meta.total_lamps;
                 document.getElementById('stat-active-lamps').textContent = payload.meta.active_lamps;
                 document.getElementById('stat-lamps-on').textContent = payload.meta.lamps_on;
+                if (payload.meta.lamps_dimmed !== undefined) {
+                    document.getElementById('stat-lamps-dimmed').textContent = payload.meta.lamps_dimmed;
+                }
                 document.getElementById('stat-total-watt').textContent = Number(payload.meta.total_power_watt).toFixed(1);
+
+                const onlineEl = document.getElementById('stat-lamps-online');
+                const offlineWrap = document.getElementById('stat-lamps-offline-wrap');
+                const offlineEl = document.getElementById('stat-lamps-offline');
+                if (onlineEl && payload.meta.lamps_online !== undefined) {
+                    onlineEl.textContent = payload.meta.lamps_online;
+                }
+                if (offlineWrap && offlineEl && payload.meta.lamps_offline !== undefined) {
+                    const offCount = Number(payload.meta.lamps_offline);
+                    offlineEl.textContent = `${offCount} offline`;
+                    offlineWrap.classList.toggle('hidden', offCount <= 0);
+                }
             }
             if (Array.isArray(payload.data)) {
                 renderLampMarkers(payload.data);
+                updateLampDomInPlace(payload.data);
+            }
+            const syncLabel = document.getElementById('realtime-sync-label');
+            if (syncLabel) {
+                const wsOk = dashboardWs && dashboardWs.readyState === WebSocket.OPEN;
+                const hhmmss = new Date().toLocaleTimeString('id-ID');
+                syncLabel.textContent = wsOk ? `Live WS · ${hhmmss}` : `Live · ${hhmmss}`;
             }
         } catch (error) {
             console.error('Failed to refresh monitoring data:', error);
+        } finally {
+            isRefreshingMonitoring = false;
         }
+    }
+
+    function scheduleMonitoringRefresh() {
+        if (wsRefreshTimer) {
+            return;
+        }
+        wsRefreshTimer = setTimeout(() => {
+            wsRefreshTimer = null;
+            refreshRealtimeMonitoring();
+        }, 200);
+    }
+
+    function connectDashboardWebSocket() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${protocol}//${window.location.host}/ws?role=dashboard`;
+
+        try {
+            dashboardWs = new WebSocket(wsUrl);
+        } catch (_) {
+            setTimeout(connectDashboardWebSocket, 5000);
+            return;
+        }
+
+        dashboardWs.addEventListener('open', () => {
+            scheduleMonitoringRefresh();
+        });
+
+        dashboardWs.addEventListener('message', (event) => {
+            try {
+                const msg = JSON.parse(event.data);
+                if (msg.type === 'monitoring_update' || msg.type === 'dashboard_connected') {
+                    scheduleMonitoringRefresh();
+                }
+            } catch (_) {}
+        });
+
+        dashboardWs.addEventListener('close', () => {
+            setTimeout(connectDashboardWebSocket, 3000);
+        });
     }
 
     function openEditLampModal(lamp) {
@@ -1096,7 +1265,25 @@
         document.getElementById('modal-edit-param').classList.remove('hidden');
     }
 
-    document.addEventListener('DOMContentLoaded', initSmartPjuMap);
+    document.addEventListener('DOMContentLoaded', () => {
+        initSmartPjuMap();
+        connectDashboardWebSocket();
+
+        setInterval(() => {
+            if (document.hidden) {
+                return;
+            }
+            if (!dashboardWs || dashboardWs.readyState !== WebSocket.OPEN) {
+                refreshRealtimeMonitoring();
+            }
+        }, 5000);
+
+        setInterval(() => {
+            if (!document.hidden) {
+                refreshRealtimeMonitoring();
+            }
+        }, 15000);
+    });
 </script>
 @endpush
 @endsection

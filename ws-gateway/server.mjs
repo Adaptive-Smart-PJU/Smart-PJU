@@ -11,6 +11,25 @@ const HEARTBEAT_MS = Number(process.env.WS_HEARTBEAT_MS || 25000);
 
 /** @type {Map<string, import('ws').WebSocket>} */
 const clients = new Map();
+/** @type {Set<import('ws').WebSocket>} */
+const dashboardClients = new Set();
+
+function broadcastToDashboards(event, deviceId = '') {
+  if (dashboardClients.size === 0) {
+    return;
+  }
+  const msg = JSON.stringify({
+    type: 'monitoring_update',
+    event,
+    device_id: deviceId,
+    ts: new Date().toISOString(),
+  });
+  for (const dashWs of dashboardClients) {
+    if (dashWs.readyState === WebSocket.OPEN) {
+      dashWs.send(msg);
+    }
+  }
+}
 
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
@@ -123,6 +142,7 @@ async function forwardTelemetryToLaravel(deviceId, msg, ws) {
           ticket_code: meta.fault_ticket?.ticket_code || '',
         }),
       );
+      broadcastToDashboards('telemetry', deviceId);
     } else {
       ws.send(
         JSON.stringify({
@@ -153,6 +173,7 @@ const server = http.createServer(async (req, res) => {
       ok: true,
       count: clients.size,
       connected_devices: Array.from(clients.keys()),
+      dashboard_subscribers: dashboardClients.size,
     });
   }
 
@@ -191,6 +212,7 @@ const server = http.createServer(async (req, res) => {
           ts: new Date().toISOString(),
         }),
       );
+      broadcastToDashboards(String(body.source || 'web_push'), deviceId);
 
       return sendJson(res, 200, {
         ok: true,
@@ -209,6 +231,40 @@ const wss = new WebSocketServer({ server, path: '/ws' });
 
 wss.on('connection', (ws, req) => {
   const reqUrl = new URL(req.url || '/ws', `http://${req.headers.host || '127.0.0.1'}`);
+  const role = String(reqUrl.searchParams.get('role') || '').trim().toLowerCase();
+
+  if (role === 'dashboard') {
+    ws.isAlive = true;
+    ws.role = 'dashboard';
+    dashboardClients.add(ws);
+
+    ws.send(
+      JSON.stringify({
+        type: 'dashboard_connected',
+        connected_devices: Array.from(clients.keys()),
+        ts: new Date().toISOString(),
+      }),
+    );
+
+    ws.on('pong', () => {
+      ws.isAlive = true;
+    });
+
+    ws.on('message', (raw) => {
+      try {
+        const msg = JSON.parse(raw.toString('utf8'));
+        if (msg.type === 'ping') {
+          ws.send(JSON.stringify({ type: 'pong', ts: Date.now() }));
+        }
+      } catch (_) {}
+    });
+
+    ws.on('close', () => {
+      dashboardClients.delete(ws);
+    });
+    return;
+  }
+
   const deviceId = String(reqUrl.searchParams.get('device_id') || req.headers['x-device-id'] || '').trim();
 
   if (!deviceId) {
@@ -244,6 +300,7 @@ wss.on('connection', (ws, req) => {
       server_time: new Date().toISOString(),
     }),
   );
+  broadcastToDashboards('device_connected', deviceId);
 
   ws.on('pong', () => {
     ws.isAlive = true;
@@ -268,11 +325,12 @@ wss.on('connection', (ws, req) => {
     }
   });
 
-  ws.on('close', (code, reason) => {
+  ws.on('close', async (code, reason) => {
     if (clients.get(deviceId) === ws) {
       clients.delete(deviceId);
       console.log(`[WS] Disconnected: ${deviceId} (code=${code}, reason=${reason?.toString() || ''})`);
-      notifyLaravelOffline(deviceId);
+      await notifyLaravelOffline(deviceId);
+      broadcastToDashboards('device_disconnected', deviceId);
     }
   });
 });
@@ -286,6 +344,15 @@ const heartbeatTimer = setInterval(() => {
     }
     ws.isAlive = false;
     ws.ping();
+  }
+  for (const dashWs of dashboardClients) {
+    if (dashWs.isAlive === false) {
+      dashboardClients.delete(dashWs);
+      dashWs.terminate();
+      continue;
+    }
+    dashWs.isAlive = false;
+    dashWs.ping();
   }
 }, HEARTBEAT_MS);
 

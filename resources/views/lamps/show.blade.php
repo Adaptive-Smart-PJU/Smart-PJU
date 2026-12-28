@@ -9,7 +9,7 @@
             <p class="text-sm text-[#475569]">{{ $lamp->location }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <span class="border-[1.5px] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider {{ $lamp->connectivity_status === 'OFFLINE' ? 'bg-[#FEF2F2] text-[#C41E22] border-[#C41E22]' : 'bg-[#ECFDF5] text-[#059669] border-[#059669]' }}">
+            <span id="lamp-detail-connectivity" class="border-[1.5px] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider {{ $lamp->connectivity_status === 'OFFLINE' ? 'bg-[#FEF2F2] text-[#C41E22] border-[#C41E22]' : 'bg-[#ECFDF5] text-[#059669] border-[#059669]' }}">
                 {{ $lamp->connectivity_status }}
             </span>
             <span class="border-[1.5px] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider {{ $lamp->is_active ? 'bg-[#ECFDF5] text-[#059669] border-[#059669]' : 'bg-[#FEF2F2] text-[#C41E22] border-[#C41E22]' }}">
@@ -40,11 +40,11 @@
                 </div>
                 <div>
                     <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Status Nyala &amp; Intensitas</dt>
-                    <dd class="font-bold text-[#0B192C] mt-0.5">{{ $lamp->power_status }} ({{ $lamp->intensity_percent }}%)</dd>
+                    <dd id="lamp-detail-power" class="font-bold text-[#0B192C] mt-0.5">{{ $lamp->power_status }} ({{ $lamp->intensity_percent }}%)</dd>
                 </div>
                 <div>
                     <dt class="font-mono text-[11px] uppercase tracking-wider text-[#64748B]">Sensor Cahaya &amp; Listrik</dt>
-                    <dd class="font-mono text-xs text-[#0B192C] mt-0.5">{{ $lamp->lux_value }} Lux (BH1750) | {{ $lamp->voltage_volt }} V | {{ $lamp->current_ampere }} A ({{ $lamp->power_watt }} W)</dd>
+                    <dd id="lamp-detail-sensors" class="font-mono text-xs text-[#0B192C] mt-0.5">{{ $lamp->lux_value }} Lux (BH1750) | {{ $lamp->voltage_volt }} V | {{ $lamp->current_ampere }} A ({{ $lamp->power_watt }} W)</dd>
                 </div>
             </dl>
         </div>
@@ -269,3 +269,78 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const lampApiUrl = {{ Js::from(route('api.lamps.show', $lamp)) }};
+        const targetDeviceId = {{ Js::from($lamp->controller_device_id) }};
+        let detailWs = null;
+        let pendingTimer = null;
+
+        async function refreshLampDetail() {
+            try {
+                const res = await fetch(lampApiUrl, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) return;
+                const json = await res.json();
+                const d = json.data;
+                if (!d) return;
+
+                const connEl = document.getElementById('lamp-detail-connectivity');
+                if (connEl) {
+                    const offline = d.connectivity_status === 'OFFLINE';
+                    connEl.className = 'border-[1.5px] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider ' +
+                        (offline ? 'bg-[#FEF2F2] text-[#C41E22] border-[#C41E22]' : 'bg-[#ECFDF5] text-[#059669] border-[#059669]');
+                    connEl.textContent = d.connectivity_status;
+                }
+
+                const pwrEl = document.getElementById('lamp-detail-power');
+                if (pwrEl) {
+                    pwrEl.textContent = `${d.power_status} (${d.intensity_percent}%)`;
+                }
+
+                const senEl = document.getElementById('lamp-detail-sensors');
+                if (senEl) {
+                    senEl.textContent = `${d.lux_value} Lux (BH1750) | ${d.voltage_volt} V | ${d.current_ampere} A (${d.power_watt} W)`;
+                }
+            } catch (_) {}
+        }
+
+        function scheduleDetailRefresh() {
+            if (pendingTimer) return;
+            pendingTimer = setTimeout(() => {
+                pendingTimer = null;
+                refreshLampDetail();
+            }, 200);
+        }
+
+        function connectDetailWs() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            try {
+                detailWs = new WebSocket(`${protocol}//${window.location.host}/ws?role=dashboard`);
+            } catch (_) {
+                setTimeout(connectDetailWs, 5000);
+                return;
+            }
+            detailWs.addEventListener('message', (ev) => {
+                try {
+                    const msg = JSON.parse(ev.data);
+                    if (msg.type === 'monitoring_update' && (!msg.device_id || msg.device_id === targetDeviceId)) {
+                        scheduleDetailRefresh();
+                    }
+                } catch (_) {}
+            });
+            detailWs.addEventListener('close', () => setTimeout(connectDetailWs, 3000));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            connectDetailWs();
+            setInterval(() => {
+                if (!document.hidden && (!detailWs || detailWs.readyState !== WebSocket.OPEN)) {
+                    refreshLampDetail();
+                }
+            }, 5000);
+        });
+    })();
+</script>
+@endpush
